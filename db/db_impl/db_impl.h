@@ -1189,6 +1189,15 @@ class DBImpl : public DB {
   void ReleaseVirtualCompactionMaterializationOutputs(
       std::unique_ptr<std::list<uint64_t>::iterator>& v);
 
+  // Install fillvirtual's complete materialization of the default CF. The
+  // caller must pause background work, replace every current file, and protect
+  // the new outputs from deletion. Memtables must be empty. New files must be
+  // block-based SstFileWriter outputs (external version 2, global sequence 0),
+  // with exact value-key bounds and zero sequence metadata in the edit.
+  // Assigns file-global sequences in read-precedence order without rewriting
+  // SSTs or changing levels/keys. Must NOT hold mutex when calling.
+  Status InstallVirtualCompactionMaterialization(VersionEdit* edit);
+
   // Initialize a brand new DB. The DB directory is expected to be empty before
   // calling it. Push new manifest file name into `new_filenames`.
   Status NewDB(std::vector<std::string>* new_filenames);

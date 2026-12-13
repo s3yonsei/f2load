@@ -32,7 +32,13 @@ narrowed the L1-L3 file ranges, so YCSB C read 21% fewer filters than baseline;
 the new defaults leave 0.017% unplaced and restore positive lookup to within
 0.02 pp of baseline, at roughly 15% more loading time. Exact membership also
 plans, before materialization, how many unclaimed ids each file takes from each
-part of its range (`--vcomp_membership_plan`, on by default). The measurements
+part of its range (always on; the `--vcomp_membership_plan` flag was removed
+2026-11-16), and gives every id that plan cannot place to a file anyway, beyond
+its entry count (also always on since 2026-11-16, so every ingested key is
+readable), and since 2026-11-08 adds the ingested ids closest to both ends of each file's planned range
+on top of its entry count (`--vcomp_membership_pin_ends`, on by default) so a file
+whose budget lands on one crowded part keeps its planned [smallest, largest].
+The measurements
 are in `experiments/artifacts/kmv_sweep_261021/` (local) and summarized in the
 F2Load comparison tables.
 
@@ -727,7 +733,7 @@ them, and it accounts for the whole remaining positive lookup gap
 (60.292 x 0.995242 = 60.006 predicted, 60.042 measured).
 
 Since 2026-10-02 the shallowest-first order no longer decides which files take
-which ids: `--vcomp_membership_plan` first solves a max flow from range segments
+which ids: the membership plan (always on) first solves a max flow from range segments
 (capacity = unclaimed ids in the segment) through the files covering them
 (capacity = `num_entries`), augmenting the deepest level first so shallow files
 keep their spread, and each file then takes its planned ids per segment before

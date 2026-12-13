@@ -954,13 +954,7 @@ DEFINE_bool(vcomp_materialize_preallocate, false,
             "files written by concurrent workers stay contiguous on disk. Off "
             "by default: at 1 TB it left YCSB A/C unchanged and slowed "
             "materialization by 8-10%.");
-DEFINE_bool(vcomp_membership_plan, true,
-            "With --vcomp_exact_membership, decide before materialization how "
-            "many unclaimed key ids each file takes from each part of its "
-            "range, by a max flow over the file ranges and entry counts. A "
-            "shallower level then takes the ids no deeper file has room for. "
-            "Off: each file spreads its picks evenly over its range.");
-DEFINE_bool(vcomp_membership_pin_ends, false,
+DEFINE_bool(vcomp_membership_pin_ends, true,
             "With --vcomp_exact_membership, add to every materialized file the "
             "ingested key ids closest to both ends of its planned key range, "
             "on top of its entry count. A file whose budget the plan spends "
@@ -969,7 +963,7 @@ DEFINE_bool(vcomp_membership_pin_ends, false,
             "probe fewer filters than baseline (L1-L3 at zipf 0.99). The ends "
             "are ingested keys, so no key outside the ingested set appears.");
 
-DEFINE_bool(vcomp_exact_membership, false,
+DEFINE_bool(vcomp_exact_membership, true,
             "fillvirtual only: record every ingested key id in a bitmap and "
             "materialize from that bitmap instead of inverting the PLR model. "
             "The set of live keys is fixed once ingestion ends, so the bitmap "
@@ -982,7 +976,7 @@ DEFINE_bool(vcomp_exact_membership, false,
             "bits per key id. Synthetic and trace loads only: it needs a key "
             "domain that is a dense integer range.");
 
-DEFINE_uint64(vcomp_exact_membership_max_mb, 1024,
+DEFINE_uint64(vcomp_exact_membership_max_mb, 4096,
               "Memory budget, in MiB, for the two --vcomp_exact_membership "
               "bitmaps together. fillvirtual fails before loading if the key "
               "domain needs more.");
@@ -7960,6 +7954,8 @@ class Benchmark {
       };
       std::vector<std::vector<MemberSegment>> member_plan(tasks.size());
       std::vector<char> member_in_plan(tasks.size(), 0);
+      // entries a file writes beyond num_entries (absorbed ids, below)
+      std::vector<uint64_t> member_extra(tasks.size(), 0);
       bool member_plan_built = false;
       auto build_member_plan = [&](int from_level) {
         const auto plan_start = FLAGS_env->NowMicros();
@@ -7990,13 +7986,17 @@ class Benchmark {
         }
         const size_t kSrc = 0, kSnk = 1, seg0 = 2, file0 = 2 + nseg;
         MembershipPlanFlow flow(file0 + plan_tasks.size());
+        std::vector<size_t> src_edge(nseg, 0);
         for (size_t j = 0; j < nseg; j++) {
-          if (demand[j] > 0) flow.AddEdge(kSrc, seg0 + j, demand[j]);
+          if (demand[j] > 0) src_edge[j] = flow.AddEdge(kSrc, seg0 + j, demand[j]);
         }
         struct Link {
           size_t seg, edge;
+          uint64_t extra = 0;  // absorbed ids beyond the flow
         };
         std::vector<std::vector<Link>> links(plan_tasks.size());
+        // (file k, index into links[k]) of every file covering a segment
+        std::vector<std::vector<std::pair<size_t, size_t>>> seg_links(nseg);
         std::map<int, std::vector<size_t>, std::greater<int>> by_level;
         size_t edges = 0;
         for (size_t k = 0; k < plan_tasks.size(); k++) {
@@ -8012,6 +8012,7 @@ class Benchmark {
             if (demand[j] == 0) continue;
             links[k].push_back(
                 Link{j, flow.AddEdge(seg0 + j, file0 + k, demand[j])});
+            seg_links[j].emplace_back(k, links[k].size() - 1);
             edges++;
           }
           by_level[t.level].push_back(k);
@@ -8023,17 +8024,91 @@ class Benchmark {
           }
           placed += flow.MaxFlow(kSrc, kSnk);
         }
-        uint64_t orphan = 0;
+        // Ids below the first or above the last file boundary lie outside
+        // every segment; like a gap between files, no file covers them.
+        struct Gap {
+          uint64_t lo, hi, ids;
+        };
+        std::vector<Gap> gaps;
+        uint64_t orphan = 0, outside = 0;
+        if (cuts.front() > 0) {
+          const uint64_t n = membership->CountPresent(0, cuts.front() - 1,
+                                                      KeyMembership::kNewest);
+          if (n > 0) gaps.push_back(Gap{0, cuts.front() - 1, n});
+          outside += n;
+        }
         for (size_t j = 0; j < nseg; j++) {
-          if (!covered[j]) orphan += demand[j];
+          if (covered[j] || demand[j] == 0) continue;
+          orphan += demand[j];
+          gaps.push_back(Gap{cuts[j], cuts[j + 1] - 1, demand[j]});
+        }
+        if (cuts.back() <= domain_max) {
+          const uint64_t n = membership->CountPresent(cuts.back(), domain_max,
+                                                      KeyMembership::kNewest);
+          if (n > 0) gaps.push_back(Gap{cuts.back(), domain_max, n});
+          outside += n;
+        }
+
+        // Absorb what the flow left: each segment's unplaced ids go to its
+        // deepest covering file, and each gap goes to the nearest file of the
+        // deepest level, widened over it. No file of that level lies between
+        // the two (it would be nearer), and no file of any level covers the
+        // gap, so the level stays disjoint.
+        uint64_t absorbed_short = 0, absorbed_gap = 0;
+        std::vector<std::vector<MemberSegment>> gap_segs(plan_tasks.size());
+        for (size_t j = 0; j < nseg; j++) {
+          if (demand[j] == 0 || seg_links[j].empty()) continue;
+          const uint64_t left = flow.Residual(kSrc, src_edge[j]);
+          if (left == 0) continue;
+          auto deepest = seg_links[j].front();
+          for (const auto& c : seg_links[j]) {
+            if (tasks[plan_tasks[c.first]].level >
+                tasks[plan_tasks[deepest.first]].level) {
+              deepest = c;
+            }
+          }
+          links[deepest.first][deepest.second].extra += left;
+          member_extra[plan_tasks[deepest.first]] += left;
+          absorbed_short += left;
+        }
+        const std::vector<size_t>& last_level = by_level.begin()->second;
+        for (const Gap& g : gaps) {
+          size_t best = 0;
+          uint64_t best_dist = UINT64_MAX;
+          for (size_t k : last_level) {
+            const auto& t = tasks[plan_tasks[k]];
+            // 0 when an earlier gap already widened this file over g
+            const uint64_t d =
+                t.materialize_key_max < g.lo   ? g.lo - t.materialize_key_max
+                : t.materialize_key_min > g.hi ? t.materialize_key_min - g.hi
+                                               : 0;
+            if (d < best_dist) best_dist = d, best = k;
+          }
+          auto& t = tasks[plan_tasks[best]];
+          t.materialize_key_min = std::min(t.materialize_key_min, g.lo);
+          t.materialize_key_max = std::max(t.materialize_key_max, g.hi);
+          gap_segs[best].push_back(MemberSegment{g.lo, g.hi, g.ids});
+          member_extra[plan_tasks[best]] += g.ids;
+          absorbed_gap += g.ids;
         }
         for (size_t k = 0; k < plan_tasks.size(); k++) {
           const size_t ti = plan_tasks[k];
           member_in_plan[ti] = 1;
           for (const Link& l : links[k]) {
-            const uint64_t take = demand[l.seg] - flow.Residual(seg0 + l.seg, l.edge);
+            const uint64_t take =
+                demand[l.seg] - flow.Residual(seg0 + l.seg, l.edge) + l.extra;
             member_plan[ti].push_back(
                 MemberSegment{cuts[l.seg], cuts[l.seg + 1] - 1, take});
+          }
+          // Keep the segments in key order for the fresh-id chain cursor.
+          for (const MemberSegment& g : gap_segs[k]) {
+            auto& segs = member_plan[ti];
+            segs.insert(std::upper_bound(segs.begin(), segs.end(), g,
+                                         [](const MemberSegment& a,
+                                            const MemberSegment& b) {
+                                           return a.lo < b.lo;
+                                         }),
+                        g);
           }
         }
         member_plan_built = true;
@@ -8041,15 +8116,21 @@ class Benchmark {
                 "  Phase 2a membership plan: %zu files, %zu segments, %zu "
                 "links, unclaimed ids %" PRIu64 ", placeable %" PRIu64
                 " (%.4f%%), unplaceable %" PRIu64 " (no file covers %" PRIu64
-                ", files too small %" PRIu64 "), %.3f sec\n",
-                plan_tasks.size(), nseg, edges, demand_total, placed,
-                demand_total == 0 ? 100.0 : 100.0 * placed / demand_total,
-                demand_total - placed, orphan, demand_total - placed - orphan,
+                ", files too small %" PRIu64 "), absorbed %" PRIu64
+                " (too small %" PRIu64 ", gaps %" PRIu64 " in %zu ranges), "
+                "%.3f sec\n",
+                plan_tasks.size(), nseg, edges, demand_total + outside, placed,
+                demand_total + outside == 0
+                    ? 100.0
+                    : 100.0 * placed / (demand_total + outside),
+                demand_total + outside - placed, orphan + outside,
+                demand_total - placed - orphan, absorbed_short + absorbed_gap,
+                absorbed_short, absorbed_gap, gaps.size(),
                 (FLAGS_env->NowMicros() - plan_start) / 1e6);
       };
 
       for (const auto& group : groups) {
-      if (membership != nullptr && FLAGS_vcomp_membership_plan &&
+      if (membership != nullptr &&
           !member_plan_built && !group.empty() &&
           tasks[group.front()].level != 0) {
         build_member_plan(tasks[group.front()].level);
@@ -8168,7 +8249,7 @@ class Benchmark {
                 member_hi = membership->key_domain() - 1;
               }
               const uint64_t member_lo = task.materialize_key_min;
-              const uint64_t want = task.vsst->num_entries;
+              const uint64_t want = task.vsst->num_entries + member_extra[idx];
               const uint64_t stale_avail = membership->CountPresent(
                   member_lo, member_hi, KeyMembership::kStale);
               member_fresh.reset(new KeyMembership::ChainCursor());
@@ -8179,8 +8260,9 @@ class Benchmark {
                 // the file has after that goes to the remaining unclaimed ids
                 // in proportion to how many each segment still holds, which
                 // keeps the even spread of the unplanned path. The planned
-                // takes never exceed num_entries, since the flow into a file
-                // is capped by it, and a shallower file can only have claimed
+                // takes never exceed want, since the flow into a file is
+                // capped by num_entries and absorbed ids raise want by as
+                // many, and a shallower file can only have claimed
                 // ids, never added any, so each segment holds at most what
                 // the plan counted.
                 const auto& segs = member_plan[idx];
@@ -8295,7 +8377,8 @@ class Benchmark {
 
             const uint64_t pin_room =
                 FLAGS_vcomp_membership_pin_ends && membership != nullptr ? 2 : 0;
-            for (uint64_t pos = 0; pos < task.vsst->num_entries + pin_room;
+            const uint64_t budget = task.vsst->num_entries + member_extra[idx];
+            for (uint64_t pos = 0; pos < budget + pin_room;
                  pos++) {
               if (unique_reservation != nullptr &&
                   keys_in_file >= unique_target) {
@@ -8316,7 +8399,7 @@ class Benchmark {
                 pinned++;
                 if (membership->IsNewest(k)) member_claims.push_back(k);
               } else if (member_fresh != nullptr) {
-                if (pos >= task.vsst->num_entries + pinned) {
+                if (pos >= budget + pinned) {
                   break;  // budget spent; only pinned ends may exceed it
                 }
                 int pick;
@@ -8438,7 +8521,7 @@ class Benchmark {
             // shortfall. Any other missing entry still fails the file.
             if ((unique_reservation != nullptr || membership != nullptr) &&
                 (keys_in_file - pinned + res.unique_shortfall !=
-                     task.vsst->num_entries ||
+                     task.vsst->num_entries + member_extra[idx] ||
                  res.skipped_nonincreasing_keys != 0)) {
               res.report_status = "unique_count_mismatch";
               continue;

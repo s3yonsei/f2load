@@ -6244,6 +6244,20 @@ Status DBImpl::RunVirtualCompaction(Compaction* c,
                   /*user_defined_timestamps_persisted=*/true);
   }
 
+  // Advance the round-robin cursor as CompactionJob::Install does for a real
+  // compaction (compaction_job.cc); without it kRoundRobin kept picking from
+  // the cursor that only trivial moves had set.
+  if ((c->compaction_reason() == CompactionReason::kLevelMaxLevelSize ||
+       c->compaction_reason() == CompactionReason::kRoundRobinTtl) &&
+      c->immutable_options().compaction_pri == kRoundRobin) {
+    int start_level = c->start_level();
+    if (start_level > 0) {
+      auto vstorage = c->input_version()->storage_info();
+      edit->AddCompactCursor(start_level, vstorage->GetNextCompactCursor(
+                                              start_level, c->num_input_files(0)));
+    }
+  }
+
   uint64_t edit_build_us = immutable_db_options_.clock->NowMicros() - edit_t0;
 
   uint64_t log_apply_us = 0;

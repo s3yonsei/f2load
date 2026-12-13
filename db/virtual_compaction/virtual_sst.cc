@@ -781,6 +781,22 @@ PLRModel ScalePLRPositions(const PLRModel& plr, double scale) {
   return PLRModel(std::move(segments));
 }
 
+// Real SSTs with the same entry count still differ by a few bytes (index and
+// properties blocks; full files of a 1 TB baseline load span ~10 B around
+// 67,519,135 B), so a size-ordered picker (compaction_pri=kByCompensatedSize)
+// breaks ties independently of key order. Identical vSST estimates instead
+// fall back to file order and sweep the key space like round robin
+// (2026-11-18: 1 TB pri 0 load wrote 23% fewer compaction jobs than default
+// where the baseline wrote 39% more bytes). Add a deterministic jitter of the
+// same size.
+static uint64_t SizeJitter(uint64_t key_min, uint64_t key_max) {
+  uint64_t h = key_min * 0x9E3779B97F4A7C15ULL ^ (key_max + 0x632BE59BD9B4E019ULL);
+  h ^= h >> 31;
+  h *= 0xBF58476D1CE4E5B9ULL;
+  h ^= h >> 29;
+  return h % 32;
+}
+
 // The rank at which a cut separates the keys below a grandparent boundary from
 // the keys at or above it: the smallest position p with Inverse(p) >= bkey, so
 // that Inverse(p - 1) < bkey. Rounding Predict(bkey) is only accurate to the
@@ -867,7 +883,7 @@ std::vector<VirtualSST> SplitIntoSSTs(const PLRModel& plr,
     vsst.key_min = global_min;
     vsst.key_max = global_max;
     vsst.num_entries = total_entries;
-    vsst.size_bytes = bytes.Estimate(total_entries);
+    vsst.size_bytes = bytes.Estimate(total_entries) + SizeJitter(global_min, global_max);
     if (kmv_inputs != nullptr) {
       vsst.kmv_ranges = MergeKMVRangeSketchesForOutput(
           *kmv_inputs, vsst.key_min, vsst.key_max, total_entries, kmv_samples,
@@ -1008,7 +1024,7 @@ std::vector<VirtualSST> SplitIntoSSTs(const PLRModel& plr,
     vsst.key_min = key_start;
     vsst.key_max = key_end;
     vsst.num_entries = n_entries;
-    vsst.size_bytes = bytes.Estimate(n_entries);
+    vsst.size_bytes = bytes.Estimate(n_entries) + SizeJitter(key_start, key_end);
     if (kmv_inputs != nullptr) {
       vsst.kmv_ranges = MergeKMVRangeSketchesForOutput(
           *kmv_inputs, key_start, key_end, n_entries, kmv_samples,

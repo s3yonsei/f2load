@@ -72,6 +72,69 @@ def sample_existing_rank(existing, alpha, rng):
     return max(0, min(existing - 1, rank - 1))
 
 
+def zeta(n, theta):
+    """sum_{i=1..n} i^-theta: exact head plus Euler-Maclaurin tail (error << 1e-9 for n > 1e6)."""
+    import numpy as np
+    head = min(n, 1_000_000)
+    z = float(np.sum(np.arange(1, head + 1, dtype=np.float64) ** -theta))
+    if n > head:
+        k = float(head + 1)
+        nf = float(n)
+        z += (nf ** (1 - theta) - k ** (1 - theta)) / (1 - theta)
+        z += (k ** -theta + nf ** -theta) / 2
+        z += theta / 12 * (k ** (-theta - 1) - nf ** (-theta - 1))
+    return z
+
+
+def write_scrambled_zipf(args, num_records, key_domain, output, dense_to_key_id_vec,
+                         multiplier, offset):
+    """Every record draws a rank from YCSB's ZipfianGenerator (Gray et al.) over the whole
+    key domain; the rank is scrambled to a key id by the affine bijection, so hot keys are
+    spread over the key space (YCSB ScrambledZipfian hashes with FNV instead; the bijection
+    keeps each rank's frequency exact). The unique count is whatever the draws produce and is
+    counted exactly, then written into the header."""
+    import numpy as np
+    theta = args.zipf_alpha
+    n = key_domain
+    zetan = zeta(n, theta)
+    zeta2 = 1 + 0.5 ** theta
+    alpha = 1.0 / (1.0 - theta)
+    eta = (1 - (2.0 / n) ** (1 - theta)) / (1 - zeta2 / zetan)
+    rng = np.random.Generator(np.random.PCG64(args.seed))
+    seen = np.zeros(n, dtype=np.bool_)
+    started = time.time()
+    chunk_records = max(1, args.chunk_records)
+    with output.open("wb") as f:
+        f.write(b"\0" * HEADER.size)
+        done = 0
+        while done < num_records:
+            m = min(chunk_records, num_records - done)
+            u = rng.random(m)
+            uz = u * zetan
+            rank = np.floor(n * (eta * u - eta + 1) ** alpha).astype(np.int64)
+            rank = np.where(uz < zeta2, 1, rank)
+            rank = np.where(uz < 1.0, 0, rank)
+            np.clip(rank, 0, n - 1, out=rank)
+            ids = dense_to_key_id_vec(rank)
+            seen[ids] = True
+            f.write(ids.astype("<u8").tobytes())
+            done += m
+            if args.progress_every and done % args.progress_every < m:
+                print(f"[progress] records={done}/{num_records} "
+                      f"rate={done / max(1e-9, time.time() - started):,.0f} rec/s",
+                      file=sys.stderr)
+        unique_count = int(np.count_nonzero(seen))
+        ratio = unique_count / num_records if num_records else 0.0
+        f.seek(0)
+        f.write(HEADER.pack(MAGIC, VERSION, HEADER.size, num_records, key_domain,
+                            unique_count, args.key_size, args.value_size, ratio,
+                            theta, args.seed,
+                            FLAG_EXACT_UNIQUE_COUNT | FLAG_AFFINE_KEY_MAPPING, 0))
+    top = 1.0 / zetan
+    return unique_count, ratio, dict(zetan=zetan, top_rank_probability=top,
+                                     elapsed_sec=time.time() - started)
+
+
 def compute_num_records(args):
     if args.num is not None:
         return args.num
@@ -93,6 +156,22 @@ def compute_unique_count(num_records, key_domain, args):
     unique_count = max(1, unique_count)
     unique_count = min(unique_count, num_records, key_domain)
     return unique_count
+
+
+def _affine_vec(rank, multiplier, offset, modulus):
+    """Vectorized (multiplier * rank + offset) % modulus for uint64 ranks, exact for any
+    modulus < 2^63: multiply by doubling so no intermediate exceeds 2 * modulus."""
+    import numpy as np
+    r = rank.astype(np.uint64) % np.uint64(modulus)
+    mod = np.uint64(modulus)
+    acc = np.zeros_like(r)
+    m = multiplier % modulus
+    while m:
+        if m & 1:
+            acc = (acc + r) % mod
+        r = (r + r) % mod
+        m >>= 1
+    return ((acc + np.uint64(offset % modulus)) % mod).astype(np.int64)
 
 
 def write_trace(args):
@@ -122,6 +201,32 @@ def write_trace(args):
         if key_domain <= 1:
             return 0
         return (multiplier * dense_rank + offset) % key_domain
+
+    if args.distribution == "scrambled-zipf":
+        def vec(rank):
+            if key_domain <= 1:
+                return rank * 0
+            return _affine_vec(rank, multiplier, offset, key_domain)
+        unique_count, ratio, extra = write_scrambled_zipf(
+            args, num_records, key_domain, output, vec, multiplier, offset)
+        meta = {
+            "format": "VLOADTR1", "version": VERSION, "header_size": HEADER.size,
+            "num_records": num_records, "key_domain": key_domain,
+            "unique_count": unique_count, "unique_ratio": ratio,
+            "distribution": "scrambled-zipf", "zipf_alpha": args.zipf_alpha,
+            "zipf_generator": "YCSB ZipfianGenerator (Gray et al.) over the key domain",
+            "seed": args.seed, "key_size": args.key_size, "value_size": args.value_size,
+            "record_bytes": RECORD.size, "data_bytes": num_records * RECORD.size,
+            "file_bytes": HEADER.size + num_records * RECORD.size,
+            "key_mapping": {"type": "affine_mod", "multiplier": multiplier,
+                            "offset": offset, "modulus": key_domain},
+        }
+        meta.update(extra)
+        if not args.no_sidecar:
+            output.with_suffix(output.suffix + ".meta.json").write_text(
+                json.dumps(meta, indent=2, sort_keys=True) + "\n")
+        print(json.dumps(meta, indent=2, sort_keys=True))
+        return
 
     header = HEADER.pack(
         MAGIC,
@@ -253,6 +358,19 @@ def build_parser():
         default=0.0,
         help="Repeat-key skew. 0 means uniform; larger values are more skewed.",
     )
+    parser.add_argument(
+        "--distribution",
+        choices=("repeat-zipf", "scrambled-zipf"),
+        default="repeat-zipf",
+        help=(
+            "repeat-zipf (default, the original generator): the unique count is fixed by "
+            "--unique-ratio and only repeat writes pick an existing key by Zipf over "
+            "introduction order. scrambled-zipf: every write draws a key from YCSB's "
+            "Zipfian over the whole key domain, scrambled over the key space; the unique "
+            "count follows from the draws (--unique-ratio/--unique-count are ignored). "
+            "Needs 0 < --zipf-alpha < 1."
+        ),
+    )
     parser.add_argument("--seed", type=int, default=12345678)
     parser.add_argument("--chunk-records", type=parse_nonnegative_int, default=1_000_000)
     parser.add_argument(
@@ -277,6 +395,8 @@ def main():
         parser.error("--unique-count must be non-negative")
     if args.zipf_alpha < 0:
         parser.error("--zipf-alpha must be non-negative")
+    if args.distribution == "scrambled-zipf" and not (0.0 < args.zipf_alpha < 1.0):
+        parser.error("--distribution scrambled-zipf needs 0 < --zipf-alpha < 1")
     if args.key_size < 0 or args.value_size < 0:
         parser.error("--key-size and --value-size must be non-negative")
 

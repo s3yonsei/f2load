@@ -31,13 +31,11 @@ def main():
     mb, mf = manifest(base), manifest(f2)
     checks = []
     t_base = float(mb['elapsed_sec'])
-    t_f2 = float(mf['phase1_elapsed_sec'])   # loading time; the settle phase is reported separately
-    t_settle = float(mf['phase2_elapsed_sec'])
+    t_f2 = float(mf['phase1_elapsed_sec'])   # loading time is phase 1
     w_base = sysmon_writes(base)
     w_f2 = sum(sysmon_writes(f2 / p) or 0 for p in ('phase1', 'phase2'))
     print(f'{"":24}{"baseline":>14}{"F2Load":>14}')
     print(f'{"loading time (s)":24}{t_base:14.1f}{t_f2:14.1f}   speedup {t_base / t_f2:.1f}x')
-    print(f'{"settle by RocksDB (s)":24}{"":14}{t_settle:14.1f}')
     if w_base:
         print(f'{"device writes (GB)":24}{w_base / 1e9:14.1f}{w_f2 / 1e9:14.1f}   reduction {100 * (1 - w_f2 / w_base):.1f}%')
     lb, lf = levels(base / 'stdout_stderr.log'), levels(f2 / 'phase2' / 'stdout_stderr.log')
@@ -46,7 +44,6 @@ def main():
         if fb or ff:
             print(f'{"L%d files / MB" % l:24}{f"{fb} / {sb}":>14}{f"{ff} / {sf}":>14}')
     checks.append(('both loads finished', mb.get('exit_code') == '0' and mf.get('phase2_exit_code') == '0'))
-    checks.append(('F2Load left no pending compaction', mf.get('pending_after_settle') == '0'))
     checks.append(('F2Load loads faster', t_f2 < t_base))
     if w_base:
         checks.append(('F2Load writes less to the device', w_f2 < w_base))

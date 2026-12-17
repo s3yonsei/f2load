@@ -1,4 +1,4 @@
-# Helpers shared by run_c1_c3.sh, run_c4.sh and run_scale.sh; sourced with REPO, DB_ROOT, GIB and OUT set.
+# Helpers shared by the run_c*.sh scripts; sourced with REPO, DB_ROOT, GIB and OUT set.
 # OUT (OUT_ROOT, default fast27_ae/results) holds every run's logs.
 
 # load_once RUN_ID [VAR=value...]: F2Load load into $DB_ROOT/RUN_ID unless it already finished.

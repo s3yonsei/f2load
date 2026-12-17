@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Functional test (about 10 minutes): loads a small dataset with baseline RocksDB and with F2Load,
+# Functional test (about 3 minutes): loads a small dataset with baseline RocksDB and with F2Load,
 # runs YCSB C on both, and prints the comparison with PASS or FAIL.
 #
 #   DB_ROOT=/path/on/an/ssd ./functional_test.sh

@@ -3,7 +3,7 @@
 #   ./db_bench                              F2Load (this repository)
 #   build/rocksdb-10.10.1/db_bench          stock RocksDB 10.10.1: baseline loads and F2Load's settle phase
 #   build/rocksdb-10.10.1-ycsb/db_bench     stock RocksDB 10.10.1 with YCSB A-F added to db_bench only
-#                                           (experiments/patches/rocksdb-10.10.1-ycsb.patch; library unmodified): all read runs
+#                                           (fast27_ae/patches/rocksdb-10.10.1-ycsb.patch; library unmodified): all read runs
 #
 #   ./build.sh            JOBS (nproc) sets make's parallelism; FORCE=1 rebuilds existing binaries
 # Needs GCC/G++ 11 or newer (C++20), make, patch, and git or network access to github.com.
@@ -55,7 +55,7 @@ build "$B/rocksdb-10.10.1" "stock RocksDB 10.10.1" "$B/rocksdb-10.10.1.log"
 if [ ! -f "$B/rocksdb-10.10.1-ycsb/tools/ycsb_generators.h" ]; then
   rm -rf "$B/rocksdb-10.10.1-ycsb"
   fetch_stock "$B/rocksdb-10.10.1-ycsb"
-  patch -s -d "$B/rocksdb-10.10.1-ycsb" -p1 < "$REPO/experiments/patches/rocksdb-10.10.1-ycsb.patch"
+  patch -s -d "$B/rocksdb-10.10.1-ycsb" -p1 < "$REPO/fast27_ae/patches/rocksdb-10.10.1-ycsb.patch"
 fi
 build "$B/rocksdb-10.10.1-ycsb" "RocksDB 10.10.1 + YCSB" "$B/rocksdb-10.10.1-ycsb.log"
 

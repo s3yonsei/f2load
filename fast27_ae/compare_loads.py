@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare a baseline load with an F2Load load of the same dataset.
 
-  experiments/compare_loads.py BASELINE_OUT F2LOAD_OUT [YCSB_RUN_DIR]
+  fast27_ae/compare_loads.py BASELINE_OUT F2LOAD_OUT [YCSB_RUN_DIR]
 
 BASELINE_OUT and F2LOAD_OUT are the output directories of load_baseline.sh and load_f2load.sh;
 YCSB_RUN_DIR is a run_ycsb.py run over both DBs. Prints loading time, device writes, the LSM-tree

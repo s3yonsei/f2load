@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baseline load: stock RocksDB 10.10.1 db_bench fillrandom, then flush and wait until no compaction is pending.
 #
-#   DB_ROOT=/path/on/the/ssd RUN_ID=base_100g GIB=100 experiments/load_baseline.sh
+#   DB_ROOT=/path/on/the/ssd RUN_ID=base_100g GIB=100 fast27_ae/load_baseline.sh
 #
 # Required:  DB_ROOT     directory on the device under test; the DB goes to $DB_ROOT/$RUN_ID/baseline
 #            RUN_ID      name of this run
@@ -10,7 +10,7 @@
 #            MAX_BG_JOBS (48), COMPRESSION (none), BLOOM_BITS (10), COMPACTION_PRI (3),
 #            LEVEL_BASE (268435456), LEVEL_MULT (10)
 #            BIN         db_bench to use (default: the stock build from build.sh)
-#            OUT_ROOT    where logs go (default experiments/results); this run writes $OUT_ROOT/$RUN_ID
+#            OUT_ROOT    where logs go (default fast27_ae/results); this run writes $OUT_ROOT/$RUN_ID
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,7 +27,7 @@ KEY_SIZE=${KEY_SIZE:-24}
 VALUE_SIZE=${VALUE_SIZE:-1000}
 NUM=$(( GIB * 1073741824 / (KEY_SIZE + VALUE_SIZE) ))
 DB=$DB_ROOT/$RUN_ID/baseline
-OUT=${OUT_ROOT:-$REPO/experiments/results}/$RUN_ID
+OUT=${OUT_ROOT:-$REPO/fast27_ae/results}/$RUN_ID
 mkdir -p "$OUT"
 [ -e "$DB" ] && { echo "DB already exists: $DB" | tee -a "$OUT/driver.log"; exit 1; }
 mkdir -p "$(dirname "$DB")"
@@ -64,7 +64,7 @@ echo "[$(date -Is)] LOAD_STARTED" >> "$OUT/driver.log"
 t0=$(date +%s.%N)
 set +e
 # disk bandwidth / CPU / elapsed time: lib/sysmon.py (sysmon.json, per-second sysmon.tsv)
-python3 "$REPO/experiments/lib/sysmon.py" run --out "$OUT" --evict "$DB" -- \
+python3 "$REPO/fast27_ae/lib/sysmon.py" run --out "$OUT" --evict "$DB" -- \
   /usr/bin/time -v -o "$OUT/time.txt" "$BIN" "${ARGS[@]}" > "$OUT/stdout_stderr.log" 2>&1
 rc=$?
 set -e

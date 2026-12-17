@@ -5,7 +5,7 @@
 #   phase2  stock RocksDB 10.10.1 reopens the DB and waits until no compaction is pending
 # The loading time is phase1; phase2 is recorded separately.
 #
-#   DB_ROOT=/path/on/the/ssd RUN_ID=f2_100g GIB=100 experiments/load_f2load.sh
+#   DB_ROOT=/path/on/the/ssd RUN_ID=f2_100g GIB=100 fast27_ae/load_f2load.sh
 #
 # Required:  DB_ROOT     directory on the device under test
 #            RUN_ID      name of this run
@@ -18,7 +18,7 @@
 #            P1_EXTRA              extra fillvirtual flags
 #            MAX_BG_JOBS, COMPRESSION, BLOOM_BITS, COMPACTION_PRI, LEVEL_BASE, LEVEL_MULT as in load_baseline.sh
 #            F2, CLEAN             F2Load and stock db_bench (default: the builds from build.sh)
-#            OUT_ROOT              where logs go (default experiments/results); this run writes $OUT_ROOT/$RUN_ID
+#            OUT_ROOT              where logs go (default fast27_ae/results); this run writes $OUT_ROOT/$RUN_ID
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -41,7 +41,7 @@ EXACT=--vcomp_exact_membership=true
 DBROOT=$DB_ROOT/$RUN_ID
 DB_M=$DBROOT/f2load_materialized
 DB_F=$DBROOT/f2load
-OUT=${OUT_ROOT:-$REPO/experiments/results}/$RUN_ID
+OUT=${OUT_ROOT:-$REPO/fast27_ae/results}/$RUN_ID
 mkdir -p "$OUT"
 [ -e "$DBROOT" ] && { echo "DB root already exists: $DBROOT" | tee -a "$OUT/driver.log"; exit 1; }
 mkdir -p "$DBROOT"
@@ -94,7 +94,7 @@ phase() { # name binary args...
   if command -v mpstat >/dev/null; then LC_ALL=C mpstat -P ALL 1 > "$OUT/$name/mpstat.log" 2>&1 & mp=$!; fi
   set +e
   # disk bandwidth / CPU / elapsed time: lib/sysmon.py (sysmon.json, per-second sysmon.tsv)
-  python3 "$REPO/experiments/lib/sysmon.py" run --out "$OUT/$name" --evict "$EVICT" -- \
+  python3 "$REPO/fast27_ae/lib/sysmon.py" run --out "$OUT/$name" --evict "$EVICT" -- \
     /usr/bin/time -v -o "$OUT/$name/time.txt" "$bin" "$@" > "$OUT/$name/stdout_stderr.log" 2>&1
   rc=$?
   set -e

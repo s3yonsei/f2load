@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run YCSB workloads A-F on loaded DBs and record throughput, latency and RocksDB counters.
 
-  experiments/run_ycsb.py --run-id ycsb_100g --db-root /path/on/the/ssd \
+  fast27_ae/run_ycsb.py --run-id ycsb_100g --db-root /path/on/the/ssd \
       --dbs base_100g/baseline:100,f2_100g/f2load:100 --workloads ac --duration 300 --cache-gib 5
 
 Each (DB, workload) cell runs on a staged copy (SSTs hard-linked, see lib/dbutil.stage_db), so the
@@ -13,7 +13,7 @@ import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / 'experiments/lib'))
+sys.path.insert(0, str(REPO / 'fast27_ae/lib'))
 import sysmon  # noqa: E402  disk bandwidth / CPU / elapsed time per cell (sysmon.json, sysmon.tsv)
 from dbutil import BASE, command, stage_db, deep_copy_db   # noqa: E402
 
@@ -176,7 +176,7 @@ def main():
     p.add_argument('--run-id', required=True)
     p.add_argument('--db-root', required=True, help='directory holding the loaded DBs')
     p.add_argument('--staging-root', default=None, help='where the per-cell copies go (default <db-root>/ycsb_staging)')
-    p.add_argument('--out-root', default=str(REPO / 'experiments' / 'results'))
+    p.add_argument('--out-root', default=str(REPO / 'fast27_ae' / 'results'))
     p.add_argument('--dbs', required=True,
                    help='comma-separated DB:GiB[:key:value], DB relative to --db-root (key/value default 24/1000)')
     p.add_argument('--workloads', default='abcdef', help='YCSB workload letters')

@@ -71,20 +71,24 @@ The code is a fork of RocksDB 10.10.1. The first commit holds the unmodified ups
 
 ## 3. Configurations
 
-We provide SSH access to the machine below (instructions on HotCRP). The baseline logs and the
-expected values in §5 come from it. Every run uses 32 background jobs and 32 YCSB client threads.
+The paper's experiments ran on a server inside an industry partner's internal network, which cannot
+be opened to external users. For the evaluation, we provide SSH access to a server in our lab that we
+configured to be as close as possible to it. Absolute numbers on this server differ from those in the
+paper, because the CPU, memory and SSD array differ. The claims, however, are ratios between baseline
+RocksDB and F2Load on the same machine, and their trends hold on this server: §5 lists the values we
+measured on it. The baseline logs in `fast27_ae/baseline_logs/` also come from this server.
 
-| Component | Specification |
-|---|---|
-| Processor | Intel Xeon Gold 6426Y × 2, 32 physical cores (SMT off) |
-| Memory | 512 GB DRAM |
-| SSD | 16 × FADU Delta E1.S NVMe in RAID-0 (60 TB) |
-| OS | Ubuntu 24.04, kernel 6.8 |
+| Component | Paper | Provided server |
+|---|---|---|
+| Processor | Intel Xeon Gold 6336Y × 2, 48 cores | Intel Xeon Gold 6426Y × 2, 32 cores (SMT off) |
+| Memory | 1 TB DRAM | 512 GB DRAM |
+| SSD | 31 × Samsung PM9A3, RAID-0 | 16 × FADU Delta E1.S NVMe, RAID-0 (60 TB) |
+| Threads | 48 | 32 (background jobs and YCSB clients) |
+| OS | Ubuntu 20.04, kernel 5.4 | Ubuntu 24.04, kernel 6.8 |
 
-**Note**: The paper's numbers come from a different machine (2× Xeon Gold 6336Y, 1 TB DRAM, 31 PM9A3
-SSDs in RAID-0, 48 threads), so absolute times differ from the paper. The claims are ratios between
-baseline and F2Load on the same machine, and the baseline logs come from the machine we provide.
-On another machine, rerun the baseline with `fast27_ae/load_baseline.sh` and `fast27_ae/run_ycsb.py`.
+**Note**: For access to the provided server, please refer to HotCRP; we would appreciate it if you
+request access there. On another machine, rerun the baseline with `fast27_ae/load_baseline.sh` and
+`fast27_ae/run_ycsb.py` instead of using the baseline logs.
 
 ## 4. Getting Started Instructions
 

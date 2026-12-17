@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Getting Started check (about 30 minutes): loads a small dataset with baseline RocksDB and with F2Load,
+# Functional test (about 10 minutes): loads a small dataset with baseline RocksDB and with F2Load,
 # runs YCSB C on both, and prints the comparison with PASS or FAIL.
 #
-#   DB_ROOT=/path/on/an/ssd ./kick_the_tires.sh
+#   DB_ROOT=/path/on/an/ssd ./functional_test.sh
 #
 # DB_ROOT needs about 3 x GIB of free space; everything this script writes goes under
-# $DB_ROOT/ktt_* and is deleted at the end (KEEP=1 keeps the DBs).
+# $DB_ROOT/ft_* and is deleted at the end (KEEP=1 keeps the DBs).
 # Optional: GIB (10), THREADS (min(nproc, 32)), YCSB_SECONDS (60). Run ./build.sh first.
 set -euo pipefail
 
@@ -14,7 +14,7 @@ export DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on an SSD}
 GIB=${GIB:-10}
 N=$(nproc); THREADS=${THREADS:-$(( N < 32 ? N : 32 ))}
 YCSB_SECONDS=${YCSB_SECONDS:-60}
-TAG=ktt_$(date +%Y%m%d_%H%M%S)
+TAG=ft_$(date +%Y%m%d_%H%M%S)
 OUT=$REPO/fast27_ae/results
 for b in "$REPO/db_bench" "$REPO/build/rocksdb-10.10.1/db_bench" "$REPO/build/rocksdb-10.10.1-ycsb/db_bench"; do
   [ -x "$b" ] || { echo "missing $b; run ./build.sh first" >&2; exit 1; }

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Builds the three db_bench binaries the experiments use (all RocksDB 10.10.1, release mode):
+#   ./db_bench                              F2Load (this repository)
+#   build/rocksdb-10.10.1/db_bench          stock RocksDB 10.10.1: baseline loads and F2Load's settle phase
+#   build/rocksdb-10.10.1-ycsb/db_bench     stock RocksDB 10.10.1 with YCSB A-F added to db_bench only
+#                                           (experiments/patches/rocksdb-10.10.1-ycsb.patch; library unmodified): all read runs
+#
+#   ./build.sh            JOBS (nproc) sets make's parallelism; FORCE=1 rebuilds existing binaries
+# Needs GCC/G++ 11 or newer (C++20), make, patch, and git or network access to github.com.
+set -euo pipefail
+
+REPO=$(cd "$(dirname "$0")" && pwd)
+JOBS=${JOBS:-$(nproc)}
+if [ -z "${CXX:-}" ]; then
+  if command -v g++-11 >/dev/null; then export CC=gcc-11 CXX=g++-11; else export CC=gcc CXX=g++; fi
+fi
+major=$("$CXX" -dumpversion | cut -d. -f1)
+[ "$major" -ge 11 ] || { echo "$CXX is version $major; GCC 11 or newer is required" >&2; exit 1; }
+B=$REPO/build
+mkdir -p "$B"
+
+build() { # dir label log
+  local dir=$1 label=$2 log=$3
+  if [ -x "$dir/db_bench" ] && [ "${FORCE:-0}" != 1 ]; then
+    echo "[build] $label: $dir/db_bench exists (FORCE=1 rebuilds)"
+  else
+    echo "[build] $label: make db_bench in $dir (log: $log)"
+    make -C "$dir" DEBUG_LEVEL=0 db_bench -j"$JOBS" > "$log" 2>&1 ||
+      { tail -20 "$log"; echo "[build] $label failed; see $log" >&2; exit 1; }
+  fi
+  local v; v=$("$dir/db_bench" --version 2>&1 | awk '{print $NF}')
+  [ "$v" = 10.10.1 ] || { echo "[build] $label reports RocksDB $v, expected 10.10.1" >&2; exit 1; }
+}
+
+# Stock RocksDB 10.10.1 source (facebook/rocksdb tag v10.10.1, commit 4595a5e). This repository's
+# first commit holds that exact tree, so a clone of this repository needs no network.
+fetch_stock() { # dest
+  local dest=$1 root
+  [ -f "$dest/Makefile" ] && return
+  mkdir -p "$dest"
+  root=$(git -C "$REPO" rev-list --max-parents=0 HEAD 2>/dev/null || true)
+  if [ -n "$root" ] && git -C "$REPO" log -1 --format=%s "$root" | grep -q 'Import RocksDB 10.10.1'; then
+    git -C "$REPO" archive "$root" | tar -x -C "$dest"
+  else
+    git clone -q --depth 1 --branch v10.10.1 https://github.com/facebook/rocksdb.git "$dest.tmp"
+    rm -rf "$dest.tmp/.git"; rmdir "$dest"; mv "$dest.tmp" "$dest"
+  fi
+}
+
+build "$REPO" "F2Load" "$B/f2load.log"
+
+fetch_stock "$B/rocksdb-10.10.1"
+build "$B/rocksdb-10.10.1" "stock RocksDB 10.10.1" "$B/rocksdb-10.10.1.log"
+
+if [ ! -f "$B/rocksdb-10.10.1-ycsb/tools/ycsb_generators.h" ]; then
+  rm -rf "$B/rocksdb-10.10.1-ycsb"
+  fetch_stock "$B/rocksdb-10.10.1-ycsb"
+  patch -s -d "$B/rocksdb-10.10.1-ycsb" -p1 < "$REPO/experiments/patches/rocksdb-10.10.1-ycsb.patch"
+fi
+build "$B/rocksdb-10.10.1-ycsb" "RocksDB 10.10.1 + YCSB" "$B/rocksdb-10.10.1-ycsb.log"
+
+echo "[build] done"

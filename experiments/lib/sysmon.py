@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Basic measurements for every experiment run (11-09).
+"""Basic measurements for every experiment run.
 
-  sysmon.py run --out DIR [--dev md0] [--evict PATH ...] -- CMD ARGS...
+  sysmon.py run --out DIR [--dev DEV] [--evict PATH ...] -- CMD ARGS...
 
+DEV is the block device name in /proc/diskstats (e.g. md0, nvme0n1). It defaults to $VCOMP_DEV,
+else the device holding the first --evict path, else the one holding the current directory.
 Before CMD: evicts the page cache of every file under each --evict path (posix_fadvise DONTNEED;
-the global drop_caches needs root, which this host does not give us). While CMD runs: samples the
+the global drop_caches needs root, which the runners do not assume). While CMD runs: samples the
 block device (/proc/diskstats) and all CPUs (/proc/stat) every second into DIR/sysmon.tsv. After:
 writes DIR/sysmon.json with elapsed time, disk read/write bytes and bandwidth, CPU utilization and
 the cache-drop result. Exits with CMD's exit code; CMD's stdout/stderr are inherited.
@@ -22,6 +24,20 @@ def disk(dev):
             if p[2] == dev:
                 return int(p[5]) * SECTOR, int(p[9]) * SECTOR  # sectors read, sectors written
     raise SystemExit(f'sysmon: device {dev} not in /proc/diskstats')
+
+
+def device_of(path):
+    """Block device name in /proc/diskstats that holds path (walks up to an existing parent)."""
+    path = Path(path).resolve()
+    while not path.exists():
+        path = path.parent
+    st = os.stat(path)
+    with open(f'/sys/dev/block/{os.major(st.st_dev)}:{os.minor(st.st_dev)}/uevent') as f:
+        return next(l.split('=', 1)[1].strip() for l in f if l.startswith('DEVNAME='))
+
+
+def default_dev(evict_paths=()):
+    return os.environ.get('VCOMP_DEV') or device_of(next(iter(evict_paths), '.'))
 
 
 def cpu():
@@ -58,8 +74,9 @@ def evict(paths):
 
 class Monitor:
     """with Monitor(out, dev, evict_paths) as m: ...; set m.rc before leaving to record the exit code."""
-    def __init__(self, out, dev='md0', evict_paths=()):
-        self.out, self.dev, self.evict_paths, self.rc = Path(out), dev, list(evict_paths), None
+    def __init__(self, out, dev=None, evict_paths=()):
+        self.evict_paths, self.rc = list(evict_paths), None
+        self.out, self.dev = Path(out), dev or default_dev(self.evict_paths)
 
     def __enter__(self):
         self.out.mkdir(parents=True, exist_ok=True)
@@ -96,14 +113,14 @@ class Monitor:
             disk_read_MBps_avg=rd / el / 1e6, disk_write_MBps_avg=wr / el / 1e6,
             disk_read_MBps_peak=self.peak['read'], disk_write_MBps_peak=self.peak['write'],
             cpu_pct_avg={k: round(v, 2) for k, v in cpu_pct(self.c0, c1).items()}, ncpu=os.cpu_count(),
-            cache_drop=dict(method='posix_fadvise DONTNEED (no root for drop_caches)',
+            cache_drop=dict(method='posix_fadvise DONTNEED',
                             paths=[str(p) for p in self.evict_paths], files=self.ev[0], bytes=self.ev[1]),
             note='device counters include every process using the device')
         (self.out / 'sysmon.json').write_text(json.dumps(self.result, indent=1))
         return False
 
 
-def run(argv, out, dev='md0', evict_paths=()):
+def run(argv, out, dev=None, evict_paths=()):
     with Monitor(out, dev, evict_paths) as m:
         proc = subprocess.Popen(argv)
         try:
@@ -118,7 +135,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     r = sub.add_parser('run')
     r.add_argument('--out', required=True)
-    r.add_argument('--dev', default='md0')
+    r.add_argument('--dev', default=None)
     r.add_argument('--evict', action='append', default=[])
     r.add_argument('argv', nargs=argparse.REMAINDER)
     a = ap.parse_args()

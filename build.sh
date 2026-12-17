@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the three db_bench binaries the experiments use (all RocksDB 10.10.1, release mode):
+# Builds the three db_bench binaries the experiments use (all RocksDB 10.10.1, release mode) and the
+# C4 key-set checker build/f2load_keyset_check:
 #   ./db_bench                              F2Load (this repository)
 #   build/rocksdb-10.10.1/db_bench          stock RocksDB 10.10.1: baseline loads and F2Load's settle phase
 #   build/rocksdb-10.10.1-ycsb/db_bench     stock RocksDB 10.10.1 with YCSB A-F added to db_bench only
@@ -58,5 +59,16 @@ if [ ! -f "$B/rocksdb-10.10.1-ycsb/tools/ycsb_generators.h" ]; then
   patch -s -d "$B/rocksdb-10.10.1-ycsb" -p1 < "$REPO/fast27_ae/patches/rocksdb-10.10.1-ycsb.patch"
 fi
 build "$B/rocksdb-10.10.1-ycsb" "RocksDB 10.10.1 + YCSB" "$B/rocksdb-10.10.1-ycsb.log"
+
+# Key-set checker for C4, linked against the stock library.
+if [ ! -x "$B/f2load_keyset_check" ] || [ "${FORCE:-0}" = 1 ]; then
+  echo "[build] f2load_keyset_check (log: $B/keyset_check.log)"
+  {
+    make -C "$B/rocksdb-10.10.1" DEBUG_LEVEL=0 static_lib -j"$JOBS" &&
+      "$CXX" -std=c++20 -O2 -DNDEBUG -I "$B/rocksdb-10.10.1/include" "$REPO/tools/f2load_keyset_check.cc" \
+        "$B/rocksdb-10.10.1/librocksdb.a" $(grep '^PLATFORM_LDFLAGS=' "$B/rocksdb-10.10.1/make_config.mk" | cut -d= -f2-) \
+        -o "$B/f2load_keyset_check"
+  } > "$B/keyset_check.log" 2>&1 || { tail -20 "$B/keyset_check.log"; echo "[build] f2load_keyset_check failed" >&2; exit 1; }
+fi
 
 echo "[build] done"

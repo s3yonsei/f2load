@@ -11,8 +11,8 @@
 #            RUN_ID      name of this run
 # Optional:  GIB (1000)  dataset size in GiB; KEY_SIZE (24) / VALUE_SIZE (1000) give the 1 KB pairs,
 #                        48 / 43 the 91 B pairs
-#            THREADS (48)          background jobs and materialization workers
-#            EXACT_MEMBERSHIP (1)  0 turns the per-key membership bitmap off
+#            THREADS (32)          background jobs and materialization workers
+#            EXACT_MEMBERSHIP (0)  1 turns on exact key preservation (the per-key membership bitmaps)
 #            PLR_ERROR_BOUND (16), VCOMP_KMV_SAMPLES (512), VCOMP_KMV_RANGE_BUCKETS (8)
 #            TRACE                 key-id trace for skewed inputs (tools/generate_load_trace.py)
 #            P1_EXTRA              extra fillvirtual flags
@@ -24,7 +24,7 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on the device under test}
 RUN_ID=${RUN_ID:?set RUN_ID}
-THREADS=${THREADS:-48}
+THREADS=${THREADS:-32}
 MAX_BG_JOBS=${MAX_BG_JOBS:-$THREADS}
 F2=${F2:-$REPO/db_bench}
 CLEAN=${CLEAN:-$REPO/build/rocksdb-10.10.1/db_bench}
@@ -37,7 +37,7 @@ VALUE_SIZE=${VALUE_SIZE:-1000}
 NUM=$(( GIB * 1073741824 / (KEY_SIZE + VALUE_SIZE) ))
 export VCOMP_KMV_SAMPLES=${VCOMP_KMV_SAMPLES:-512} VCOMP_KMV_RANGE_BUCKETS=${VCOMP_KMV_RANGE_BUCKETS:-8}
 EXACT=--vcomp_exact_membership=true
-[ "${EXACT_MEMBERSHIP:-1}" = 0 ] && EXACT=--vcomp_exact_membership=false
+[ "${EXACT_MEMBERSHIP:-0}" = 0 ] && EXACT=--vcomp_exact_membership=false
 DBROOT=$DB_ROOT/$RUN_ID
 DB_M=$DBROOT/f2load_materialized
 DB_F=$DBROOT/f2load

@@ -7,7 +7,7 @@
 #            RUN_ID      name of this run
 # Optional:  GIB (1000)  dataset size in GiB; KEY_SIZE (24) / VALUE_SIZE (1000) give the 1 KB pairs,
 #                        48 / 43 the 91 B pairs
-#            MAX_BG_JOBS (48), COMPRESSION (none), BLOOM_BITS (10), COMPACTION_PRI (3),
+#            MAX_BG_JOBS (32), COMPRESSION (none), BLOOM_BITS (10), COMPACTION_PRI (3),
 #            LEVEL_BASE (268435456), LEVEL_MULT (10)
 #            BIN         db_bench to use (default: the stock build from build.sh)
 #            OUT_ROOT    where logs go (default fast27_ae/results); this run writes $OUT_ROOT/$RUN_ID
@@ -16,7 +16,7 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on the device under test}
 RUN_ID=${RUN_ID:?set RUN_ID}
-MAX_BG_JOBS=${MAX_BG_JOBS:-48}
+MAX_BG_JOBS=${MAX_BG_JOBS:-32}
 BIN=${BIN:-$REPO/build/rocksdb-10.10.1/db_bench}
 # Every experiment uses RocksDB 10.10.1.
 require_10101() { local v; v=$("$1" --version 2>&1 | awk '{print $NF}'); [ "$v" = 10.10.1 ] || { echo "refusing $1: RocksDB $v (only 10.10.1 allowed)" >&2; exit 1; }; }

@@ -9,16 +9,43 @@ benchmarks as usual.
 ## Related Paper
 
 *Fast-Forwarding LSM-Tree Dataset Loading for Fast and Realistic Benchmarking*, FAST '27.
+
 This README is also the guide for the paper's artifact evaluation.
 
 ## Contents
-1. [About Repository](#about-repository)
-2. [Configurations](#configurations)
-3. [Getting Started](#getting-started)
-4. [Detailed Instructions](#detailed-instructions)
-5. [Notes for evaluators](#notes-for-evaluators)
+1. [Introduction](#1-introduction)
+2. [Artifact components](#2-artifact-components)
+3. [Configurations](#3-configurations)
+4. [Getting Started Instructions](#4-getting-started-instructions)
+5. [Detailed Instructions](#5-detailed-instructions)
+6. [Notes for evaluators](#6-notes-for-evaluators)
 
-## About Repository
+## 1. Introduction
+
+The artifact supports four claims of the paper. Each is checked on datasets of 1 KB key-value pairs
+(1 TB, and 2 TB and 4 TB for the scale test).
+
+Baseline RocksDB takes about 1.1 hours to load 1 TB on the evaluation machine, 2.5 hours for 2 TB and
+5.5 hours for 4 TB. Instead of rerunning it, the artifact ships the db_bench output of our baseline
+runs on that same machine (`fast27_ae/baseline_logs/`: five loads per size, and YCSB A–F on each 1 TB
+DB). Evaluators run only F2Load, and `fast27_ae/report.py` puts their runs next to these logs. The
+baseline can still be rerun with `fast27_ae/load_baseline.sh` (§5-1).
+
+* #### C1. Loading speed (Section 5.2) - Figure 8
+  F2Load loads the dataset many times faster than baseline RocksDB and writes far less to the device.
+  The scale test repeats the loading-time comparison at 2 TB and 4 TB.
+* #### C2. Fidelity (Section 5.3) - Figure 10, 11
+  The F2Load DB has the same LSM-tree shape as the baseline DB, and YCSB A–F behave the same on both.
+* #### C3. Memory (Section 5.5)
+  F2Load's peak memory is a small fraction of the dataset size.
+* #### C4. Exact key preservation (Section 5.3) - Figure 12
+  With exact key preservation on, F2Load recovers almost all ingested keys, never creates a key that
+  was not ingested, and loads no slower.
+
+Not covered: the 8 TB and 91 B points of Figure 8, Figure 9 (time breakdown), Figure 13 (other
+loading configurations), Figure 14 (KMV sample count) and Figure 15 (Pebble port).
+
+## 2. Artifact components
 
 The code is a fork of RocksDB 10.10.1. The first commit holds the unmodified upstream tree.
 
@@ -28,8 +55,12 @@ The code is a fork of RocksDB 10.10.1. The first commit holds the unmodified ups
 | `db/db_impl/db_impl_compaction_flush.cc`, `db/version_set.cc` | virtual flush/compaction scheduling inside RocksDB |
 | `tools/db_bench_tool.cc` | the `fillvirtual` benchmark that runs an F2Load load |
 | `tools/generate_load_trace.py` | key-id traces for skewed inputs ([format](LOAD_TRACE_FORMAT.md)) |
-| `build.sh` | builds the three `db_bench` binaries below |
+| `build.sh` | builds the three `db_bench` binaries (§4) |
 | `kick_the_tires.sh` | the Getting Started check |
+| `fast27_ae/run_c1_c3.sh`, `run_c4.sh`, `run_scale.sh` | the experiments of §5 |
+| `fast27_ae/report.py` | compares the runs with the baseline logs, claim by claim |
+| `fast27_ae/baseline_logs/` | db_bench output of the baseline loads (1, 2, 4 TB) and of YCSB on the 1 TB DBs |
+| `tools/f2load_keyset_check.cc` | C4 key-set checker (built by `build.sh` against stock RocksDB) |
 | `fast27_ae/load_baseline.sh` | baseline load with stock RocksDB |
 | `fast27_ae/load_f2load.sh` | F2Load load |
 | `fast27_ae/run_ycsb.py` | YCSB A–F on loaded DBs |
@@ -38,40 +69,42 @@ The code is a fork of RocksDB 10.10.1. The first commit holds the unmodified ups
 | `fast27_ae/patches/` | YCSB A–F workloads for `db_bench` of stock RocksDB 10.10.1 |
 | `README.rocksdb.md` | upstream RocksDB README |
 
-## Configurations
+## 3. Configurations
 
-The paper's results come from this machine:
+We provide SSH access to the machine below (instructions on HotCRP). The baseline logs and the
+expected values in §5 come from it. Every run uses 32 background jobs and 32 YCSB client threads.
 
 | Component | Specification |
 |---|---|
-| Processor | Intel Xeon Gold 6336Y × 2, 48 physical cores |
-| Memory | 1 TB DRAM |
-| SSD | 31 × Samsung PM9A3 in RAID-0 |
-| OS | Ubuntu 20.04, kernel 5.4 |
+| Processor | Intel Xeon Gold 6426Y × 2, 32 physical cores (SMT off) |
+| Memory | 512 GB DRAM |
+| SSD | 16 × FADU Delta E1.S NVMe in RAID-0 (60 TB) |
+| OS | Ubuntu 24.04, kernel 6.8 |
 
-Absolute times depend on the CPU and the SSD array. The claims are stated as ratios between baseline
-and F2Load on the same machine.
+**Note**: The paper's numbers come from a different machine (2× Xeon Gold 6336Y, 1 TB DRAM, 31 PM9A3
+SSDs in RAID-0, 48 threads), so absolute times differ from the paper. The claims are ratios between
+baseline and F2Load on the same machine, and the baseline logs come from the machine we provide.
+On another machine, rerun the baseline with `fast27_ae/load_baseline.sh` and `fast27_ae/run_ycsb.py`.
 
-## Getting Started
+## 4. Getting Started Instructions
 
-### Requirements
+### 4-1. Requirements
 
 - Linux on x86-64. The paper used Ubuntu 20.04 and kernel 5.4. This artifact was also tested on Ubuntu 24.04 and kernel 6.8.
 - GCC/G++ 11 or newer, `make`, `patch`, Python 3.8+, GNU `time` (`/usr/bin/time`) and `bc`. `sysstat` (`mpstat`) is optional.
-- A file system on an NVMe SSD for the DBs. Getting Started needs about 30 GiB of free space. Full-scale runs need 3 TB or more.
+- A file system on an NVMe SSD for the DBs. Getting Started needs about 30 GiB of free space.
 
 ```bash
-sudo apt install build-essential g++-11 python3 time bc patch sysstat
+$ sudo apt install build-essential g++-11 python3 time bc patch sysstat
 ```
 
-### Build and check (about 30 minutes)
+### 4-2. Build
 
 ```bash
-./build.sh                                   # 10–20 minutes on 32 cores
-DB_ROOT=/path/on/an/ssd ./kick_the_tires.sh  # about 10 minutes
+$ ./build.sh          # 10–20 minutes on 32 cores
 ```
 
-`build.sh` produces:
+`build.sh` produces three binaries:
 
 | Binary | Used for |
 |---|---|
@@ -81,6 +114,12 @@ DB_ROOT=/path/on/an/ssd ./kick_the_tires.sh  # about 10 minutes
 
 The YCSB patch changes only `tools/db_bench_tool.cc` and adds `tools/ycsb_generators.h`. The RocksDB
 library in the last two binaries is the unmodified upstream 10.10.1 code.
+
+### 4-3. Kick the tires
+
+```bash
+$ DB_ROOT=/path/on/an/ssd ./kick_the_tires.sh     # about 10 minutes
+```
 
 `kick_the_tires.sh` does the following:
 1. Loads 10 GiB of 1 KB key-value pairs twice, once with baseline RocksDB and once with F2Load.
@@ -92,21 +131,22 @@ library in the last two binaries is the unmodified upstream 10.10.1 code.
    - both trees have the same levels, with the last level within 10%;
    - YCSB ran on both DBs.
 
-At this scale the speedup is much smaller than at 1 TB and above. Getting Started checks that everything
-works, not the paper's numbers.
+**Note**: At this scale the speedup is much smaller than at 1 TB. Getting Started checks that
+everything works, not the paper's numbers.
 
-## Detailed Instructions
+## 5. Detailed Instructions
 
-### Loading
+### 5-1. Loading
+
+Every experiment starts from these loads. `DB_ROOT` must be a directory on the SSD under test.
 
 ```bash
-DB_ROOT=/path/on/the/ssd RUN_ID=base_1t GIB=1000 fast27_ae/load_baseline.sh
-DB_ROOT=/path/on/the/ssd RUN_ID=f2_1t   GIB=1000 fast27_ae/load_f2load.sh
-fast27_ae/compare_loads.py fast27_ae/results/base_1t fast27_ae/results/f2_1t
+$ DB_ROOT=/path/on/the/ssd RUN_ID=base_1t GIB=1000 fast27_ae/load_baseline.sh
+$ DB_ROOT=/path/on/the/ssd RUN_ID=f2_1t   GIB=1000 fast27_ae/load_f2load.sh
 ```
 
 Both loaders use the configuration in §5.1 of the paper:
-- 1 KB pairs (24 B keys, 1000 B values); 91 B pairs with `KEY_SIZE=48 VALUE_SIZE=43`.
+- 1 KB pairs (24 B keys, 1000 B values).
 - No compression, 64 MiB write buffers and SSTs, leveled compaction with a 256 MiB L1 and ×10 per level.
 - Direct I/O and 48 background jobs.
 
@@ -118,23 +158,73 @@ Each script's header lists its knobs.
 
 Logs, `manifest.txt` and per-second disk/CPU samples (`sysmon.tsv`) go to `fast27_ae/results/<RUN_ID>`.
 
-### Benchmarks on loaded DBs
+### 5-2. C1, C2 and C3 (about 4.5 hours)
 
 ```bash
-fast27_ae/run_ycsb.py --run-id ycsb_1t --db-root /path/on/the/ssd \
-    --dbs base_1t/baseline:1000,f2_1t/f2load:1000 --workloads abcdef --duration 300 --cache-gib 50
+$ DB_ROOT=/path/on/the/ssd fast27_ae/run_c1_c3.sh
+$ fast27_ae/report.py
 ```
 
-- Each cell runs on a copy of the DB whose SSTs are hard-linked, so the loaded DBs stay unchanged and can be reused.
-- Results go to `fast27_ae/results/<run-id>/<db>__<workload>/result.json`. They include throughput, latency percentiles, filter probes, positive lookups and compaction I/O.
+`run_c1_c3.sh` repeats five times: load 1 TB with F2Load, run YCSB A–F on the DB for 300 seconds
+each, then delete the DB. One repetition takes about 50 minutes and needs about 1.1 TB of free space.
+`REPS=1` runs a single repetition. Finished repetitions are skipped, so the script can be rerun after
+an interruption.
 
-### Claims and the experiments behind them
+`report.py` prints one section per claim, with the paper's statement and the baseline and F2Load
+values side by side:
 
-*(to be added: one row per claim with its figure, script, expected values, runtime and output)*
+* #### C1. Loading speed
+  Loading time is the mean over the runs; F2Load's loading time is phase 1 (§5-1). Device writes are
+  the flush and compaction bytes of the baseline and the bytes written by F2Load.
+  Expected on the provided machine: baseline about 4,000 s, F2Load about 110 s (about 37×); writes
+  about 14,100 GB vs. 830 GB (about 94% less).
+* #### C2. Fidelity
+  The number of SSTs and the size of each level, then, for each YCSB workload, throughput, the rate of
+  positive lookups (reads of existing keys) and filter checks per read.
+  Expected: L2–L5 sizes within about 1%; YCSB throughput within about 2%, with filter checks and
+  positive lookups close to the baseline except on YCSB C (see the note).
+* #### C3. Memory
+  F2Load's peak RSS during loading, as a fraction of the dataset size.
+  Expected: about 0.5 GB, 0.05% of the dataset (paper: 0.12% on the paper's machine).
 
-## Notes for evaluators
+**Note**: In the default mode, F2Load's key set is not exactly the ingested one (§4.3 of the paper),
+so YCSB C, whose reads are skewed toward a few hot keys, can show a different positive lookup rate.
+C4 covers the mode that preserves the exact key set.
+
+### 5-3. C4. Exact key preservation (about 1 hour)
+
+```bash
+$ DB_ROOT=/path/on/the/ssd fast27_ae/run_c4.sh
+$ fast27_ae/report.py
+```
+
+`run_c4.sh` repeats five times: load 1 TB with F2Load with exact key preservation on
+(`EXACT_MEMBERSHIP=1`), check the key set, run YCSB C for 300 seconds, then delete the DB.
+
+The key-set check (`build/f2load_keyset_check`) rebuilds the keys that db_bench `fillrandom` ingests
+from its seed and scans the DB. It prints how many ingested keys the DB holds (`recovered_pct`) and
+how many DB keys were never ingested (`extra`).
+
+Expected: `recovered_pct` 100% and `extra` 0 (the paper reports 99.61%; a later fix makes the mode
+recover every key); YCSB C positive lookups within 0.3 percentage points of the baseline; loading
+time about the same as with the mode off (§5-2).
+
+### 5-4. Scale test (about 20 minutes)
+
+```bash
+$ DB_ROOT=/path/on/the/ssd fast27_ae/run_scale.sh
+$ fast27_ae/report.py
+```
+
+`run_scale.sh` loads 2 TB and then 4 TB with F2Load and deletes each DB after its load. It needs about
+4.5 TB of free space. `report.py` adds the loading times to C1.
+
+Expected: baseline about 9,000 s (2 TB) and 19,800 s (4 TB); F2Load about 250 s and 750 s.
+
+## 6. Notes for evaluators
 
 - **Destructive operations.** The scripts write only under `DB_ROOT` and `fast27_ae/results`.
   - `load_*.sh` refuse to overwrite an existing DB directory.
   - `kick_the_tires.sh` deletes the DBs it created when it finishes; set `KEEP=1` to keep them.
+  - `run_*.sh` delete each F2Load DB after measuring it; set `KEEP=1` to keep them.
   - Nothing is ever formatted or trimmed.

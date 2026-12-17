@@ -75,7 +75,7 @@ def _options(db, log, workload, duration, cache, num, key, value, dist):
 
 COPY_MODE = 'hardlink'
 FIXED_OPS = 0
-THREADS = 48
+THREADS = 32
 
 
 def run_cell(src, staging, out, workload, duration, cache, num, key, value, dist):
@@ -185,7 +185,7 @@ def main():
     p.add_argument('--distribution', default=None, help='request distribution (default zipfian; latest for D)')
     p.add_argument('--fixed-ops', type=int, default=0,
                    help='run a fixed number of operations instead of --duration, then wait for compaction')
-    p.add_argument('--threads', type=int, default=48, help='client threads')
+    p.add_argument('--threads', type=int, default=32, help='client threads')
     p.add_argument('--copy-mode', default='hardlink', choices=['hardlink', 'deep'],
                    help='deep: copy the SSTs instead of hard-linking them')
     a = p.parse_args()

@@ -6,13 +6,13 @@
 #
 # DB_ROOT needs about 3 x GIB of free space; everything this script writes goes under
 # $DB_ROOT/ktt_* and is deleted at the end (KEEP=1 keeps the DBs).
-# Optional: GIB (10), THREADS (min(nproc, 48)), YCSB_SECONDS (60). Run ./build.sh first.
+# Optional: GIB (10), THREADS (min(nproc, 32)), YCSB_SECONDS (60). Run ./build.sh first.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "$0")" && pwd)
 export DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on an SSD}
 GIB=${GIB:-10}
-N=$(nproc); THREADS=${THREADS:-$(( N < 48 ? N : 48 ))}
+N=$(nproc); THREADS=${THREADS:-$(( N < 32 ? N : 32 ))}
 YCSB_SECONDS=${YCSB_SECONDS:-60}
 TAG=ktt_$(date +%Y%m%d_%H%M%S)
 OUT=$REPO/fast27_ae/results

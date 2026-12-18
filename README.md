@@ -281,8 +281,8 @@ $ fast27_ae/plot.py fig10 fig11
   baseline source: ours
 ```
 
-<img src="fast27_ae/examples/fig10.png" alt="Figure 10 example" width="70%">
-<img src="fast27_ae/examples/fig11.png" alt="Figure 11 example" width="70%">
+<img src="fast27_ae/examples/fig10.png" alt="Figure 10 example" width="100%">
+<img src="fast27_ae/examples/fig11.png" alt="Figure 11 example" width="100%">
 
 #### Figure 12
 
@@ -304,7 +304,7 @@ $ fast27_ae/plot.py fig12
   mixgraph        77.90     77.89    -0.00        506.1      516.6             ours
 ```
 
-<img src="fast27_ae/examples/fig12.png" alt="Figure 12 example" width="70%">
+<img src="fast27_ae/examples/fig12.png" alt="Figure 12 example" width="100%">
 
 #### Figure 13
 
@@ -332,7 +332,7 @@ $ fast27_ae/plot.py fig13
   1024 MB×10            0.6          60.3        60.3           -1.4           -2.3   5/5             ours
 ```
 
-<img src="fast27_ae/examples/fig13.png" alt="Figure 13 example" width="70%">
+<img src="fast27_ae/examples/fig13.png" alt="Figure 13 example" width="100%">
 
 #### Memory
 

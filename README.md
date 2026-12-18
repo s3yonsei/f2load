@@ -198,7 +198,7 @@ cache of 50 GiB per TB of data, on a hard-linked copy of the DB.
 
 ### 3. Examples
 
-Below are examples for five of the experiments, each with the command, the table `plot.py` prints
+Below are examples for six of the experiments, each with the command, the table `plot.py` prints
 and the figure it draws. They were made on the provided server from the runs behind the paper, except
 for the key set check of Figure 12, which comes from one run of its script. Your numbers should be close.
 
@@ -305,6 +305,34 @@ $ fast27_ae/plot.py fig12
 ```
 
 <img src="fast27_ae/examples/fig12.png" alt="Figure 12 example" width="70%">
+
+#### Figure 13
+
+F2Load follows the baseline across different loading configurations.
+
+```bash
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig13.sh
+$ fast27_ae/plot.py fig13
+```
+
+```
+== Figure 13 ==
+  config      C tput diff %  C base pos %  C F2 pos %  A tput diff %  A comp diff %  runs  baseline source
+  Reference             1.2          60.3        60.3           -0.1            2.6   5/5             ours
+  91 B                  2.2          59.5        59.5            0.3           -3.1   5/5             ours
+  10 KB                -0.1          64.4        64.4           -1.2            1.6   5/5             ours
+  2 TB                  4.7          60.7        60.7            4.0            7.2   5/4             ours
+  4 TB                  2.0          66.1        66.1           -2.8           -0.7   5/4             ours
+  8 TB                  3.7          65.4        65.4            6.9            9.9   5/4             ours
+  Uniq. 25%             3.6          25.6        25.6            1.0            2.6   5/5             ours
+  Uniq. 50%            -2.1          48.6        48.6           -1.2           -0.4   5/5             ours
+  Uniq. 100%            1.9         100.0        99.1           -0.2           -0.9   5/1             ours
+  lz4                  -0.1          60.3        60.3           -0.3            0.7   5/5             ours
+  256 MB×4              2.8          60.3        60.3            0.7            1.1   5/5             ours
+  1024 MB×10            0.6          60.3        60.3           -1.4           -2.3   5/5             ours
+```
+
+<img src="fast27_ae/examples/fig13.png" alt="Figure 13 example" width="70%">
 
 #### Memory
 

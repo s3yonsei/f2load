@@ -151,7 +151,8 @@ load() {
     echo "[$id] $DB_ROOT/$id is left from an unfinished load; remove it and $OUT/$id, then rerun" >&2
     exit 1
   fi
-  rm -rf "${OUT:?}/$id"
+  # an unfinished load starts over; a finished one loaded again keeps its other results (e.g. keyset.txt)
+  done_load "$id" || rm -rf "${OUT:?}/$id"
   # the baseline replays a key trace only in MODE=trace
   if [ "$loader" = baseline ] && [[ " $* " == *" TRACE="* ]] && [[ " $* " != *" MODE="* ]]; then set -- "$@" MODE=trace; fi
   log "[$id] $loader $*"

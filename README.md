@@ -23,7 +23,8 @@ F2Load runs as the `fillvirtual` benchmark of `db_bench`.
 This README is both a guide to using F2Load and the guide for the FAST '27 artifact evaluation.
 [Getting Started](#getting-started) is a short, quick functional check that builds F2Load and runs a
 small test. [Detailed Instructions](#detailed-instructions) walks through the experiments that
-reproduce the experiments of the paper.
+reproduce the experiments of the paper. [Using F2Load](#using-f2load) explains how to load your own
+datasets by running F2Load directly with `db_bench`, without the artifact scripts.
 
 ## Getting Started
 
@@ -65,7 +66,7 @@ $ ./build.sh          # about 3 minutes
 ### 3. Functional test
 
 ```bash
-$ DB_ROOT=/path/on/an/ssd ./functional_test.sh      # about 3 minutes
+$ DB_ROOT=/mnt/kvafa/vcomp/ae ./functional_test.sh      # about 3 minutes
 ```
 
 `functional_test.sh` does the following:
@@ -100,17 +101,15 @@ PASS (logs: fast27_ae/results/ft_<timestamp>_*)
 
 ## Detailed Instructions
 
-This section reproduces the experiments of the paper's evaluation (§5). The table lists each figure, or
-the numbers when the result has no figure, with the section where it appears, the claim it supports,
-the script that runs it and how long it takes on the provided server. The measurements of the
-motivation sections (§2 and §3) are covered at the end, in
-[3. Motivation experiments](#3-motivation-experiments).
+This section reproduces the experiments of the paper's evaluation (§5). Each row of the table below is one
+figure. It states what the figure shows, names the script that reproduces it, and gives how long the
+script takes on the provided server.
 
 Each script runs in one of two ways. By default it runs only F2Load and takes the baseline results
 from our runs on the provided server in `fast27_ae/baseline_logs/`. With `BASELINE=run` it also loads
 and measures the baseline itself, which takes much longer.
 
-| Figure | Paper | Claim | Script | Time (default) | Time (`BASELINE=run`) |
+| Figure | Paper | Claims from the paper | Script | Time (default) | Time (`BASELINE=run`) |
 |---|---|---|---|---|---|
 | Figure 8 | §5.2 | F2Load loads 16.6–47.9× faster than the baseline with 1 KB pairs (13.3 hours to 48 minutes at 8 TB) and 24.3× faster with 91 B pairs at 8 TB. With 1 KB pairs it also writes 95–97% less to disk, and `run_fig08.sh` prints the bytes each load writes. | `run_fig08.sh` | 3 h | 4 days |
 | Figure 9 | §5.2 | Registering a vSST takes 4.94 ms against 96.9 ms for a flush, and a virtual compaction 1.02 ms against 676.7 ms for a compaction. | `run_fig09.sh` | 5 min | 1.2 h |
@@ -124,10 +123,10 @@ and measures the baseline itself, which takes much longer.
 
 The paper's experiments ran on a server inside an industry partner's internal network, which cannot
 be opened to external users. For the evaluation, we provide SSH access to a server in our lab that we
-configured to be as close as possible to it. Absolute numbers on this server differ from those in the
-paper, because the CPU, memory and SSD array differ. The claims, however, are ratios between baseline
-RocksDB and F2Load on the same machine, and their trends hold on this server. The baseline logs in
-`fast27_ae/baseline_logs/` also come from this server.
+configured to be as close as possible to it. Absolute numbers on the provided server differ from those
+in the paper because of the hardware difference. However, the claims comparing baseline RocksDB and
+F2Load hold on the provided server. The baseline logs in `fast27_ae/baseline_logs/` are also results
+measured on the provided server.
 
 | Component | Paper | Provided server |
 |---|---|---|
@@ -142,12 +141,25 @@ machine, run each script with `BASELINE=run`.
 
 ### 2. Running an experiment
 
-Every script takes `DB_ROOT`, a directory on the SSD under test, and deletes each DB right after
-measuring it. Run it, then draw the figure with `fast27_ae/plot.py`.
+Every script takes `DB_ROOT`, a directory on the SSD under test. On the provided server it is
+`/mnt/kvafa/vcomp/ae`, on the SSD array. On another machine, use a directory on your own SSD instead. Run the
+script, then draw the figure with `fast27_ae/plot.py`.
 
 ```bash
-$ DB_ROOT=/path/on/the/ssd fast27_ae/run_fig08.sh
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
 $ fast27_ae/plot.py fig08
+```
+
+The scripts never write into `DB_ROOT` itself. Each load gets its own directory under it, named
+after the run, and the DB is created inside that directory. Key traces that some figures need are
+also generated once and kept there. On the provided server, `/mnt/kvafa/vcomp/ae` looks like this.
+
+```
+/mnt/kvafa/vcomp/ae/
+├── f2load_1kb_1tb_r1/f2load          F2Load DB (deleted once measured)
+├── baseline_1kb_1tb_r1/baseline      baseline DB (only with BASELINE=run, kept)
+├── f2load_1kb_1tb_r1_staging/        hard-linked copy of a DB while YCSB runs on it (removed afterwards)
+└── traces/                           key traces for Figures 3 and 13
 ```
 
 `plot.py` prints the numbers of each figure next to the paper's, and writes the figure to
@@ -159,16 +171,20 @@ Each script's header lists its options. The common ones are these.
 - `BASELINE=run` loads and measures the baseline too.
 - `REPS` sets the number of repetitions where the paper repeats a measurement.
 - `SCALE_PCT=1` shrinks every dataset to 1%, for a quick trial of a script.
-- `KEEP=1` keeps the DBs instead of deleting them.
+- `KEEP=1` keeps the F2Load DBs too.
+
+F2Load DBs are deleted right after they are measured, to leave space for the experiments that follow.
+This costs little, because F2Load loads a DB again in seconds to minutes. With
+`BASELINE=run`, the baseline DBs stay in `DB_ROOT`, and later scripts that need the same run use them
+instead of loading again. All of them together take about 30 TB, so delete them when you are done.
 
 A script that stops can be rerun. Finished loads and YCSB runs are skipped. Logs go to
 `fast27_ae/results/<run>`, and YCSB results to `fast27_ae/results/ycsb/<run>`.
 
-Each run is named after its loader, configuration and repetition, for example `base_1k_1t_r1` (the
-baseline, 1 KB pairs, 1 TB, first repetition) or `f2x_u25_r1` (F2Load with exact key preservation,
-25% key uniqueness). Scripts that need the same load use the same run, and its results are kept together.
-`fast27_ae/baseline_logs/` uses the same names, and its `SOURCES.tsv` lists
-the original run behind each.
+Each run is named after its loader, pair size, dataset size, any other setting and repetition, for
+example `baseline_1kb_1tb_r1` (the baseline, 1 KB pairs, 1 TB, first repetition) or
+`f2load_exact_1kb_1tb_uniq25_r1` (F2Load with exact key preservation, 25% key uniqueness). Scripts that need the same load use the same run, and its results are kept together.
+`fast27_ae/baseline_logs/` uses the same names.
 
 All loads use the configuration in §5.1 of the paper: no compression, 64 MiB write buffers and SSTs,
 leveled compaction with a 256 MiB L1 and ×10 per level, direct I/O and 32 background jobs.
@@ -185,7 +201,7 @@ cache of 50 GiB per TB of data, on a hard-linked copy of the DB.
 The measurements of §2 and §3 involve only the baseline and other loading methods, not F2Load. Their
 scripts work the same way as those above.
 
-| Figure | Paper | Claim | Script | Time (default) | Time (`BASELINE=run`) |
+| Figure | Paper | Claims from the paper | Script | Time (default) | Time (`BASELINE=run`) |
 |---|---|---|---|---|---|
 | Figure 2 | §2.2 | Loading through flushes and compactions takes hours and grows about 2.2× per doubling of the dataset size. Smaller KV pairs and compression make it slower, and key merging and SST building take more of the compaction time than I/O. | `run_fig02.sh` | baseline logs only | 4 days |
 | Figure 3 | §3.1 | Flush-only and fillseq load 3.6× and 5.8× faster than the baseline but leave a different tree. A YCSB C lookup checks about 10K, 3.4 and 1 filters on flush-only, the baseline and fillseq, and YCSB A writes 440 GB by compaction on fillseq against 812 GB on the baseline. | `run_fig03.sh` | 3 h | 5 h |
@@ -196,5 +212,42 @@ scripts work the same way as those above.
 - **Destructive operations.** The scripts write only under `DB_ROOT` and `fast27_ae/results`.
   - `load_*.sh` refuse to overwrite an existing DB directory.
   - `functional_test.sh` deletes the DBs it created when it finishes; set `KEEP=1` to keep them.
-  - `run_fig*.sh` and `run_memory.sh` delete each DB after measuring it; set `KEEP=1` to keep them.
+  - `run_fig*.sh` and `run_memory.sh` delete each F2Load DB after measuring it (`KEEP=1` keeps them) and never delete a baseline DB.
   - Nothing is ever formatted or trimmed.
+
+## Using F2Load
+
+F2Load can also be used on its own, without the scripts in `fast27_ae/`. It is the `fillvirtual`
+benchmark of `./db_bench`, so you load a dataset the way you would with `fillrandom`. Put
+`fillvirtual` in place of `fillrandom` and add `--use_virtual_compaction=true`.
+
+```bash
+$ ./db_bench --benchmarks=fillvirtual,stats,levelstats --use_virtual_compaction=true \
+    --db=/mnt/kvafa/vcomp/ae/mydb --num=4194304 --key_size=24 --value_size=1000 --compression_type=none
+```
+
+This loads 4 GiB of 1 KB key-value pairs in about a second on the provided server. F2Load reads the
+same options that shape the tree under `fillrandom`, such as `--write_buffer_size`,
+`--target_file_size_base`, `--max_bytes_for_level_base`, `--max_bytes_for_level_multiplier`,
+`--num_levels`, `--compression_type` and `--bloom_bits`. With them it builds the tree that
+`fillrandom` would leave, with the same keys.
+
+The result is a regular RocksDB database, so any RocksDB 10.10.1 program can open it. For example,
+stock `db_bench` runs a workload on it with `--use_existing_db=true`.
+
+```bash
+$ build/rocksdb-10.10.1/db_bench --benchmarks=readrandom --use_existing_db=true --reads=100000 \
+    --db=/mnt/kvafa/vcomp/ae/mydb --num=4194304 --key_size=24 --value_size=1000
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `--use_virtual_compaction` | false | Turns on F2Load. `fillvirtual` needs it. |
+| `--plr_error_bound` | 16 | Error bound of the piecewise linear model that describes the keys of each vSST. |
+| `--vcomp_exact_membership` | true | Records the ingested keys in a bitmap, so the DB holds exactly the keys that were inserted. It costs two bits per key id. |
+| `--vcomp_exact_membership_max_mb` | 4096 | Memory limit for that bitmap. `fillvirtual` stops before loading if the dataset needs more. |
+| `--load_trace_file` | none | Loads the keys of a key trace instead of random keys, for example skewed keys or keys with a given uniqueness. `tools/generate_load_trace.py` makes such traces. |
+| `--memtable_flush_size` | 64 | Size in MB at which a virtual flush turns the memtable into a vSST. Keep it equal to `--write_buffer_size`. |
+| `--vcomp_materialize_workers` | 48 | Threads that write the final SSTs. 0 uses one per hardware thread. |
+| `--vcomp_kmv_samples` | 512 | KMV samples per vSST, used to estimate how many keys remain after a merge. More samples make the DB size more accurate and loading slower (Figure 14). |
+| `--vcomp_kmv_range_buckets` | 8 | Number of key ranges the KMV samples are split into. |

@@ -40,10 +40,10 @@ def done(d):
 
 
 def runs(pattern):
-    """Finished runs matching a run name pattern (e.g. base_1k_1t_r*): the evaluator's in the results
+    """Finished runs matching a run name pattern (e.g. baseline_1kb_1tb_r*): the evaluator's in the results
     directory, or, for baseline runs the evaluator did not make, ours in fast27_ae/baseline_logs."""
     mine = [Path(d) for d in sorted(glob.glob(str(R / pattern))) if done(d)]
-    if mine or pattern.startswith('f2'):
+    if mine or pattern.startswith('f2load'):
         return mine, 'yours'
     return [Path(d) for d in sorted(glob.glob(str(OURS / pattern)))], 'ours'
 
@@ -232,30 +232,31 @@ def rng(xs):
 
 
 # ---------- figures ----------
-SIZES = ['0.5t', '1t', '2t', '4t', '8t']
-SLAB = {'0.5t': '500 GB', '1t': '1 TB', '2t': '2 TB', '4t': '4 TB', '8t': '8 TB'}
+SIZES = ['500gb', '1tb', '2tb', '4tb', '8tb']
+SLAB = {'500gb': '500 GB', '1tb': '1 TB', '2tb': '2 TB', '4tb': '4 TB', '8tb': '8 TB'}
+KVLAB = {'1kb': '1 KB', '91b': '91 B'}
 
 
 def fig02():
     rows = []
     a = {}
-    for kv_ in ('1k', '91'):
+    for kv_ in ('1kb', '91b'):
         for s in SIZES:
-            ds, src = runs(f'base_{kv_}_{s}_r*')
+            ds, src = runs(f'baseline_{kv_}_{s}_r*')
             a[kv_, s] = mean([base_elapsed(d) / 3600 for d in ds])
-            rows.append([f'{kv_} {SLAB[s]}', fmt(a[kv_, s], 2), src])
+            rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(a[kv_, s], 2), src])
     table('Figure 2a: baseline loading time (hours); paper: 1 KB 1 TB 1 h, 8 TB 13.3 h; 91 B 1 TB 1.6 h, 8 TB 46.2 h',
           ['config', 'hours', 'source'], rows)
     b = {}
-    for c in ('1k_1t', 'lz4_1k', '91_1t', 'lz4_91'):
-        ds, src = runs(f'base_{c}_r*')
+    for c in ('1kb_1tb', '1kb_1tb_lz4', '91b_1tb', '91b_1tb_lz4'):
+        ds, src = runs(f'baseline_{c}_r*')
         b[c] = mean([base_elapsed(d) / 60 for d in ds])
     table('Figure 2b: baseline loading time at 1 TB (minutes); paper: compression makes loading slower',
           ['config', 'minutes'], [[c, fmt(v)] for c, v in b.items()])
     stages = ['read_us', 'merge_us', 'sst_build_us', 'write_us', 'compress_us', 'decompress_us', 'other_us']
     c_ = {}
-    for c in ('1k_1t', 'lz4_1k', '91_1t', 'lz4_91'):
-        ds, src = runs(f'prof_{c}_r*')
+    for c in ('1kb_1tb', '1kb_1tb_lz4', '91b_1tb', '91b_1tb_lz4'):
+        ds, src = runs(f'baseline_profile_{c}_r*')
         if not ds:
             continue
         t = read(ds[0] / 'compaction_breakdown_summary.tsv').splitlines()
@@ -266,9 +267,9 @@ def fig02():
     fig, ax = figure(3)
     if fig is None:
         return
-    for kv_, mk in (('1k', 'o'), ('91', 's')):
-        ax[0][0].plot([SLAB[s] for s in SIZES], [a[kv_, s] for s in SIZES], marker=mk, color=BASE_C if kv_ == '1k' else ALT_C,
-                      label='1 KB' if kv_ == '1k' else '91 B')
+    for kv_, mk in (('1kb', 'o'), ('91b', 's')):
+        ax[0][0].plot([SLAB[s] for s in SIZES], [a[kv_, s] for s in SIZES], marker=mk, color=BASE_C if kv_ == '1kb' else ALT_C,
+                      label='1 KB' if kv_ == '1kb' else '91 B')
     ax[0][0].set_ylim(bottom=0); ax[0][0].set_xlabel('Dataset size'); ax[0][0].set_ylabel('Loading time (h)')
     ax[0][0].set_title('(a) By dataset size')
     bars(ax[0][1], ['1 KB', '1 KB lz4', '91 B', '91 B lz4'], [('Baseline', list(b.values()), None)], 'Loading time (min)',
@@ -280,7 +281,7 @@ def fig02():
         ax[0][2].bar(range(len(c_)), v, bottom=bottom, label=s[:-3], edgecolor='black', linewidth=0.5,
                      color=plt.cm.tab10(k))
         bottom = [x + y for x, y in zip(bottom, v)]
-    ax[0][2].set_xticks(range(len(c_))); ax[0][2].set_xticklabels(list(c_))
+    ax[0][2].set_xticks(range(len(c_))); ax[0][2].set_xticklabels([{'1kb_1tb': '1 KB', '1kb_1tb_lz4': '1 KB lz4', '91b_1tb': '91 B', '91b_1tb_lz4': '91 B lz4'}[c] for c in c_])
     ax[0][2].set_xlabel('Configuration (1 TB)'); ax[0][2].set_ylabel('Compaction time (min)')
     ax[0][2].set_title('(c) Compaction time by stage')
     save(fig, 'fig02', 'Figure 2: Dataset loading cost (baseline)')
@@ -288,7 +289,7 @@ def fig02():
 
 def fig03():
     rows, vals = [], {}
-    for name, pattern in (('Baseline', 'base_1k_1t_r*'), ('Flush-only', 'alt_flushonly_r*'), ('Fillseq', 'alt_fillseq_r*')):
+    for name, pattern in (('Baseline', 'baseline_1kb_1tb_r*'), ('Flush-only', 'flushonly_1kb_1tb_r*'), ('Fillseq', 'fillseq_1kb_1tb_r*')):
         ds, src = runs(pattern)
         yc, _ = base_ycsb(pattern, 'workloadc'); ya, _ = base_ycsb(pattern, 'workloada')
         lv = [base_levels(d) for d in ds]
@@ -322,10 +323,10 @@ def fig03():
 
 
 def fig05():
-    cfgs = [('Ref.', '1k_1t'), ('4 TB', '1k_4t'), ('lz4', 'lz4_1k'), ('256 MB×4', '256m4'), ('Uniq. 25%', 'u25')]
+    cfgs = [('Ref.', '1kb_1tb'), ('4 TB', '1kb_4tb'), ('lz4', '1kb_1tb_lz4'), ('256 MB×4', '1kb_1tb_l1-256mb-x4'), ('Uniq. 25%', '1kb_1tb_uniq25')]
     rows, t, f = [], [], []
     for lab, c in cfgs:
-        rs, src = base_ycsb(f'base_{c}_r*', 'workloadc')
+        rs, src = base_ycsb(f'baseline_{c}_r*', 'workloadc')
         t.append(mean([r['ops_per_sec'] / 1e3 for r in rs])); f.append(mean([r['filter_probes_per_read'] for r in rs]))
         rows.append([lab, fmt(t[-1]), fmt(f[-1], 2), len(rs), src])
     table('Figure 5: baseline YCSB C by configuration (paper: filter checks vary by up to 73%, throughput by up to 169%)',
@@ -344,14 +345,14 @@ def fig05():
 def fig08():
     res = {}
     rows = []
-    for kv_ in ('1k', '91'):
+    for kv_ in ('1kb', '91b'):
         for s in SIZES:
-            ds, src = runs(f'base_{kv_}_{s}_r*')
-            fs, _ = runs(f'f2_{kv_}_{s}_r*')
+            ds, src = runs(f'baseline_{kv_}_{s}_r*')
+            fs, _ = runs(f'f2load_{kv_}_{s}_r*')
             b = mean([base_elapsed(d) for d in ds]); f = mean([f2_elapsed(d) for d in fs])
             bw = mean([rocksdb_writes_gb(stdout(d)) for d in ds]); fw = mean([device_writes_gb(d) for d in fs])
             res[kv_, s] = (b, f, bw, fw)
-            rows.append([f'{kv_} {SLAB[s]}', fmt(b and b / 60), fmt(f and f / 60, 2), fmt(b / f if b and f else None),
+            rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(b and b / 60), fmt(f and f / 60, 2), fmt(b / f if b and f else None),
                          fmt(bw, 0), fmt(fw, 0), fmt(100 * (1 - fw / bw) if bw and fw else None), src])
     table('Figure 8 and §5.2 disk writes (paper: 1 KB 16.6-47.9x, 91 B 8 TB 24.3x; disk writes -95 to -97% with 1 KB)',
           ['config', 'baseline min', 'F2Load min', 'speedup', 'baseline GB written', 'F2Load GB written', 'write reduction %',
@@ -359,7 +360,7 @@ def fig08():
     fig, ax = figure(2)
     if fig is None:
         return
-    for k, (kv_, t) in enumerate((('1k', '(a) 1 KB pairs'), ('91', '(b) 91 B pairs'))):
+    for k, (kv_, t) in enumerate((('1kb', '(a) 1 KB pairs'), ('91b', '(b) 91 B pairs'))):
         bars(ax[0][k], [SLAB[s] for s in SIZES],
              [('Baseline', [res[kv_, s][0] and res[kv_, s][0] / 3600 for s in SIZES], None),
               ('F2Load', [res[kv_, s][1] and res[kv_, s][1] / 3600 for s in SIZES], None)],
@@ -372,8 +373,8 @@ STAGES = ['sort', 'read', 'merge', 'SST build', 'write', 'PLR fit', 'register', 
 
 
 def fig09():
-    ds, src = runs('prof_1k_1t_r*')
-    fs, _ = runs('f2timing_1k_1t_r*')
+    ds, src = runs('baseline_profile_1kb_1tb_r*')
+    fs, _ = runs('f2load_timing_1kb_1tb_r*')
     if not ds or not fs:
         print('\n== Figure 9: missing runs (run_fig09.sh)'); return
     fl = {l.split('\t')[0]: float(l.split('\t')[4]) for l in read(ds[0] / 'flush_breakdown_summary.tsv').splitlines()[1:]}
@@ -418,8 +419,8 @@ def fig09():
 
 
 def fig10():
-    ds, src = runs('base_1k_1t_r*')
-    fs, _ = runs('f2_1k_1t_r*')
+    ds, src = runs('baseline_1kb_1tb_r*')
+    fs, _ = runs('f2load_1kb_1tb_r*')
     if not fs:
         print('\n== Figure 10: missing runs (run_fig10_11.sh)'); return
     bl = [base_levels(d) for d in ds]; fl = [f2_levels(d) for d in fs]
@@ -458,14 +459,14 @@ METRICS = [('ops_per_sec', 1e3, 'Throughput (Kops/s)', '(a) Throughput'),
 
 
 def fig11():
-    fs, _ = runs('f2_1k_1t_r*')
+    fs, _ = runs('f2load_1kb_1tb_r*')
     if not ycsb_all(fs, 'f2load', 'workloada'):
         print('\n== Figure 11: missing runs (run_fig10_11.sh)'); return
     data = {}
     rows = []
     src = None
     for w in WL:
-        b, src = base_ycsb('base_1k_1t_r*', w)
+        b, src = base_ycsb('baseline_1kb_1tb_r*', w)
         f = ycsb_all(fs, 'f2load', w)
         data[w] = (b, f)
         bt = mean([r['ops_per_sec'] for r in b]); ft = mean([r['ops_per_sec'] for r in f])
@@ -493,7 +494,7 @@ def fig11():
 
 
 def fig12():
-    es, _ = runs('f2x_1k_1t_r*')
+    es, _ = runs('f2load_exact_1kb_1tb_r*')
     if not es:
         print('\n== Figure 12: missing runs (run_fig12.sh)'); return
     rows = []
@@ -505,7 +506,7 @@ def fig12():
           ['run', 'recovered %', 'extra keys', 'load min'], rows)
     data, rows = {}, []
     for w in ('workloadc', 'mixgraph'):
-        b, src = base_ycsb('base_1k_1t_r*', w)
+        b, src = base_ycsb('baseline_1kb_1tb_r*', w)
         f = ycsb_all(es, 'f2load', w)
         data[w] = (b, f)
         bp = mean([r['positive_lookup_pct'] for r in b]); fp = mean([r['positive_lookup_pct'] for r in f])
@@ -526,19 +527,19 @@ def fig12():
     save(fig, 'fig12', 'Figure 12: Workload behavior with exact key preservation')
 
 
-F13 = [('91 B', '91_1t'), ('10 KB', '10k_1t'), ('2 TB', '1k_2t'), ('4 TB', '1k_4t'), ('8 TB', '1k_8t'),
-       ('Uniq. 25%', 'u25'), ('Uniq. 50%', 'u50'), ('Uniq. 100%', 'u100'), ('lz4', 'lz4_1k'),
-       ('256 MB×4', '256m4'), ('1024 MB×10', '1024m10')]
+F13 = [('91 B', '91b_1tb'), ('10 KB', '10kb_1tb'), ('2 TB', '1kb_2tb'), ('4 TB', '1kb_4tb'), ('8 TB', '1kb_8tb'),
+       ('Uniq. 25%', '1kb_1tb_uniq25'), ('Uniq. 50%', '1kb_1tb_uniq50'), ('Uniq. 100%', '1kb_1tb_uniq100'),
+       ('lz4', '1kb_1tb_lz4'), ('256 MB×4', '1kb_1tb_l1-256mb-x4'), ('1024 MB×10', '1kb_1tb_l1-1gb')]
 
 
 def fig13():
     data, rows = {}, []
     for lab, c in F13:
-        fs, _ = runs(f'f2x_{c}_r*')
+        fs, _ = runs(f'f2load_exact_{c}_r*')
         if not fs:
             continue
         for w in ('workloadc', 'workloada'):
-            b, src = base_ycsb(f'base_{c}_r*', w)
+            b, src = base_ycsb(f'baseline_{c}_r*', w)
             f = ycsb_all(fs, 'f2load', w)
             data[lab, w] = (b, f)
         bc, fc = data[lab, 'workloadc']; ba, fa = data[lab, 'workloada']
@@ -574,8 +575,8 @@ def fig13():
 
 def memory():
     rows = []
-    for c, lab in (('1k_1t', '1 KB'), ('91_1t', '91 B')):
-        for ex, el in (('f2_', 'off'), ('f2x_', 'on')):
+    for c, lab in (('1kb_1tb', '1 KB'), ('91b_1tb', '91 B')):
+        for ex, el in (('f2load_', 'off'), ('f2load_exact_', 'on')):
             fs, _ = runs(f'{ex}{c}_r1')
             if fs:
                 g = peak_rss_gb(fs[0])
@@ -587,11 +588,11 @@ def memory():
 
 
 def fig14():
-    ds, src = runs('base_1k_1t_r*')
+    ds, src = runs('baseline_1kb_1tb_r*')
     base_gb = mean([sum(mb for _, mb in base_levels(d).values()) / 1024 for d in ds])
     rows, ks, tt, dev = [], [], [], []
     for k in (128, 256, 512, 1024, 2048):
-        fs, _ = runs(f'f2kmv{k}_1k_1t_r*')
+        fs, _ = runs(f'f2load_kmv{k}_1kb_1tb_r*')
         if not fs:
             continue
         gb = sum(mb for _, mb in f2_levels(fs[0]).values()) / 1024

@@ -6,6 +6,7 @@
 #include "db/virtual_compaction/virtual_sst.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <cctype>
 #include <cmath>
@@ -18,11 +19,12 @@ namespace ROCKSDB_NAMESPACE {
 
 namespace {
 
-// 64 range buckets of 64 samples each. The 2026-10-21/22 1 TB sweep (rank merge,
-// skewed input) left 0.017% of keys without a placeable entry at this budget,
-// against about 0.9% for the earlier 8 x 64, for 0.3 GB more peak memory.
-constexpr size_t kDefaultKMVSamples = 4096;
-constexpr size_t kDefaultKMVRangeBuckets = 64;
+// Defaults of db_bench --vcomp_kmv_samples and --vcomp_kmv_range_buckets.
+constexpr size_t kDefaultKMVSamples = 512;
+constexpr size_t kDefaultKMVRangeBuckets = 8;
+
+std::atomic<size_t> kmv_samples{kDefaultKMVSamples};
+std::atomic<size_t> kmv_range_buckets{kDefaultKMVRangeBuckets};
 
 // Invert y = x ^ (x >> shift) over GF(2): the inverse of (I + R) is
 // (I + R)(I + R^2)(I + R^4)..., which terminates once the shift reaches 64.
@@ -133,32 +135,19 @@ uint64_t KMVUnhash(uint64_t x) {
   return x - 0x9e3779b97f4a7c15ULL;
 }
 
-size_t VirtualSSTKMVSamples() {
-  const char* value = std::getenv("VCOMP_KMV_SAMPLES");
-  if (value == nullptr || *value == '\0') return kDefaultKMVSamples;
-  size_t parsed = 0;
-  for (const char* p = value; *p != '\0'; ++p) {
-    if (*p < '0' || *p > '9' ||
-        parsed > (std::numeric_limits<size_t>::max() - (*p - '0')) / 10) {
-      return kDefaultKMVSamples;
-    }
-    parsed = parsed * 10 + (*p - '0');
-  }
-  return parsed == 0 ? kDefaultKMVSamples : parsed;
-}
+size_t VirtualSSTKMVSamples() { return kmv_samples.load(std::memory_order_relaxed); }
 
 size_t VirtualSSTKMVRangeBuckets() {
-  const char* value = std::getenv("VCOMP_KMV_RANGE_BUCKETS");
-  if (value == nullptr || *value == '\0') return kDefaultKMVRangeBuckets;
-  size_t parsed = 0;
-  for (const char* p = value; *p != '\0'; ++p) {
-    if (*p < '0' || *p > '9' ||
-        parsed > (std::numeric_limits<size_t>::max() - (*p - '0')) / 10) {
-      return kDefaultKMVRangeBuckets;
-    }
-    parsed = parsed * 10 + (*p - '0');
-  }
-  return parsed == 0 ? kDefaultKMVRangeBuckets : parsed;
+  return kmv_range_buckets.load(std::memory_order_relaxed);
+}
+
+void SetVirtualSSTKMVSamples(size_t n) {
+  kmv_samples.store(n == 0 ? kDefaultKMVSamples : n, std::memory_order_relaxed);
+}
+
+void SetVirtualSSTKMVRangeBuckets(size_t n) {
+  kmv_range_buckets.store(n == 0 ? kDefaultKMVRangeBuckets : n,
+                          std::memory_order_relaxed);
 }
 
 namespace {

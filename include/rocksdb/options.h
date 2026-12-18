@@ -1516,7 +1516,7 @@ struct DBOptions {
   bool use_virtual_compaction = false;
 
   // PLR error bound (delta) used for virtual compaction.
-  double plr_error_bound = 8.0;
+  double plr_error_bound = 16.0;
 
   // Historically, when prefix_extractor != nullptr, iterators have an
   // unfortunate default semantics of *possibly* only returning data

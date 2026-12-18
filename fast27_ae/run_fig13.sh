@@ -13,9 +13,9 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
 for i in $(seq 1 "${REPS:-1}"); do
-  for c in ${CFGS:-91_1t 10k_1t 1k_2t 1k_4t 1k_8t u25 u50 u100 lz4_1k 256m4 1024m10}; do
-    measure f2load f2x_${c}_r$i $c ca EXACT_MEMBERSHIP=1
-    [ "$BASELINE" = run ] && measure baseline base_${c}_r$i $c ca
+  for c in ${CFGS:-91b_1tb 10kb_1tb 1kb_2tb 1kb_4tb 1kb_8tb 1kb_1tb_uniq25 1kb_1tb_uniq50 1kb_1tb_uniq100 1kb_1tb_lz4 1kb_1tb_l1-256mb-x4 1kb_1tb_l1-1gb}; do
+    measure f2load f2load_exact_${c}_r$i $c ca EXACT_MEMBERSHIP=1
+    [ "$BASELINE" = run ] && measure baseline baseline_${c}_r$i $c ca
   done
 done
 log "Figure 13 done; run fast27_ae/plot.py fig13"

@@ -1001,8 +1001,14 @@ DEFINE_int64(twitter_trace_max_ops, 0,
 DEFINE_bool(use_virtual_compaction, false,
             "Use PLR-based virtual compaction instead of real compaction. "
             "Only works with fillvirtual benchmark.");
-DEFINE_double(plr_error_bound, 8.0,
+DEFINE_double(plr_error_bound, 16.0,
               "PLR error bound (delta) for virtual compaction.");
+DEFINE_uint64(vcomp_kmv_samples, 512,
+              "KMV samples kept per virtual SST, split across its range "
+              "buckets, to estimate the distinct keys of a virtual compaction.");
+DEFINE_uint64(vcomp_kmv_range_buckets, 8,
+              "Key-range buckets the KMV samples of a virtual SST are split "
+              "into.");
 DEFINE_int32(memtable_flush_size, 64,
              "Memtable size in MB for virtual compaction flush trigger.");
 
@@ -5322,6 +5328,8 @@ class Benchmark {
         FLAGS_max_write_buffer_size_to_maintain;
     options.use_virtual_compaction = FLAGS_use_virtual_compaction;
     options.plr_error_bound = FLAGS_plr_error_bound;
+    SetVirtualSSTKMVSamples(FLAGS_vcomp_kmv_samples);
+    SetVirtualSSTKMVRangeBuckets(FLAGS_vcomp_kmv_range_buckets);
     options.max_background_jobs = FLAGS_max_background_jobs;
     options.max_background_compactions = FLAGS_max_background_compactions;
     options.max_subcompactions = static_cast<uint32_t>(FLAGS_subcompactions);

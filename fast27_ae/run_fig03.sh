@@ -14,10 +14,10 @@ alt() { # ID VAR=value...
   local id=$1; shift
   if done_load "$id" && ycsb_done "$id" baseline ca; then log "[$id] done earlier"; return; fi
   NEED_DB=1 load baseline "$id" GIB="$(g 1000)" "$@"
-  ycsb "$id" baseline 1k_1t c
-  ycsb "$id" baseline 1k_1t a --fixed-ops $(( 209715200 * SCALE_PCT / 100 ))
+  ycsb "$id" baseline 1kb_1tb c
+  ycsb "$id" baseline 1kb_1tb a --fixed-ops $(( 209715200 * SCALE_PCT / 100 ))
   drop "$id"
 }
-alt alt_flushonly_r1 MODE=flushonly
-alt alt_fillseq_r1 MODE=trace TRACE="$(fillseq_trace)"
+alt flushonly_1kb_1tb_r1 MODE=flushonly
+alt fillseq_1kb_1tb_r1 MODE=trace TRACE="$(fillseq_trace)"
 log "Figure 3 done; run fast27_ae/plot.py fig03"

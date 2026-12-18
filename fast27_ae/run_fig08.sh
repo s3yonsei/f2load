@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Figure 8 (§5.2): loading time from 500 GB to 8 TB with 1 KB and 91 B pairs. Each load also prints the
 # bytes it wrote to disk (the disk write reduction of §5.2). F2Load loads every point and deletes each
-# DB right after; the baseline comes from fast27_ae/baseline_logs, or BASELINE=run loads it too (the
-# same loads as run_fig02.sh).
+# DB right after. The baseline comes from fast27_ae/baseline_logs, or BASELINE=run loads it too (the
+# same loads as run_fig02.sh) and keeps its DBs.
 #
 #   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig08.sh
 #
-# About 3 hours and 7 TB free (BASELINE=run about 4 days). SIZES ("0.5t 1t 2t 4t 8t") and KV
-# ("1k 91") narrow it down.
+# About 3 hours and 7 TB free (BASELINE=run about 4 days). SIZES ("500gb 1tb 2tb 4tb 8tb") and KV
+# ("1kb 91b") narrow it down.
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
@@ -28,10 +28,10 @@ print(f'[{d.name}] loading time {sec:,.0f} s, disk writes {gb:,.1f} GB')
 PY
 }
 
-for kv in ${KV:-1k 91}; do
-  for s in ${SIZES:-0.5t 1t 2t 4t 8t}; do
-    f2 f2_${kv}_${s}_r1 ${kv}_$s; writes_line f2_${kv}_${s}_r1
-    if [ "$BASELINE" = run ]; then base base_${kv}_${s}_r1 ${kv}_$s; writes_line base_${kv}_${s}_r1; fi
+for kv in ${KV:-1kb 91b}; do
+  for s in ${SIZES:-500gb 1tb 2tb 4tb 8tb}; do
+    f2 f2load_${kv}_${s}_r1 ${kv}_$s; writes_line f2load_${kv}_${s}_r1
+    if [ "$BASELINE" = run ]; then base baseline_${kv}_${s}_r1 ${kv}_$s; writes_line baseline_${kv}_${s}_r1; fi
   done
 done
 log "Figure 8 done; run fast27_ae/plot.py fig08"

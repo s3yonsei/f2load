@@ -10,6 +10,6 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
-f2 f2timing_1k_1t_r1 1k_1t P1_EXTRA="--vcomp_log_apply_timing=true --vcomp_sort_detail_timing=true"
-[ "$BASELINE" = run ] && base prof_1k_1t_r1 1k_1t PROFILE=1
+f2 f2load_timing_1kb_1tb_r1 1kb_1tb P1_EXTRA="--vcomp_log_apply_timing=true --vcomp_sort_detail_timing=true"
+[ "$BASELINE" = run ] && base baseline_profile_1kb_1tb_r1 1kb_1tb PROFILE=1
 log "Figure 9 done; run fast27_ae/plot.py fig09"

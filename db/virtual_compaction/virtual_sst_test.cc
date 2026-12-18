@@ -19,29 +19,17 @@
 namespace ROCKSDB_NAMESPACE {
 namespace {
 
-class ScopedEnvVar {
+// Sets the KMV budget for one test and restores the defaults afterwards.
+class ScopedKMVBudget {
  public:
-  ScopedEnvVar(const char* name, const char* value) : name_(name) {
-    const char* old_value = std::getenv(name);
-    if (old_value != nullptr) {
-      had_old_value_ = true;
-      old_value_ = old_value;
-    }
-    setenv(name, value, 1);
+  ScopedKMVBudget(size_t samples, size_t buckets) {
+    SetVirtualSSTKMVSamples(samples);
+    SetVirtualSSTKMVRangeBuckets(buckets);
   }
-
-  ~ScopedEnvVar() {
-    if (had_old_value_) {
-      setenv(name_.c_str(), old_value_.c_str(), 1);
-    } else {
-      unsetenv(name_.c_str());
-    }
+  ~ScopedKMVBudget() {
+    SetVirtualSSTKMVSamples(0);
+    SetVirtualSSTKMVRangeBuckets(0);
   }
-
- private:
-  std::string name_;
-  std::string old_value_;
-  bool had_old_value_ = false;
 };
 
 VirtualSST MakeVirtualSST(std::vector<uint64_t> keys, size_t kmv_samples = 64,
@@ -92,8 +80,7 @@ TEST(VirtualSSTTest, SampleFingerprintRecoversItsKey) {
 }
 
 TEST(VirtualSSTTest, SampleBudgetIsSplitAcrossRangesOnly) {
-  ScopedEnvVar samples("VCOMP_KMV_SAMPLES", "512");
-  ScopedEnvVar buckets("VCOMP_KMV_RANGE_BUCKETS", "8");
+  ScopedKMVBudget budget(512, 8);
   const auto vsst = MakeVirtualSST(KeyRange(0, 100000), 0, 0);
   ASSERT_EQ(8U, vsst.kmv_ranges.size());
   size_t total = 0;

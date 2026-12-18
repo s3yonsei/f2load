@@ -1,7 +1,8 @@
 # Helpers shared by the run_fig*.sh scripts. Sourced after setting REPO; the caller sets DB_ROOT.
 #
 # Every load writes its logs to $OUT/<id> (OUT_ROOT, default fast27_ae/results) and its DB to
-# $DB_ROOT/<id>. Every YCSB cell writes to $OUT/ycsb/<id>/<db>__<workload>. Finished loads and
+# $DB_ROOT/<id>. F2Load DBs are deleted once measured; baseline DBs are kept (see drop). Every YCSB
+# cell writes to $OUT/ycsb/<id>/<db>__<workload>. Finished loads and
 # cells are skipped, so a script can be rerun after an interruption.
 set -euo pipefail
 DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on the SSD under test}
@@ -16,28 +17,30 @@ log() { echo "[$(date '+%F %T')] $*"; }
 SCALE_PCT=${SCALE_PCT:-100}
 g() { echo $(( $1 * SCALE_PCT / 100 )); }
 
-# Dataset configurations: cfg NAME prints the loader variables of a configuration.
-# 1k/91 are 1 KB (24 B keys, 1000 B values) and 91 B (48 B keys, 43 B values) pairs.
+# Dataset configurations: cfg NAME prints the loader variables of a configuration. A name gives the
+# pair size (1kb is 24 B keys and 1000 B values, 91b is 48 B keys and 43 B values), the dataset size,
+# and what differs from the default tree: lz4 compression, the L1 size and level multiplier, or the
+# share of unique keys in the inserts.
 cfg() {
   case $1 in
-    1k_0.5t) echo GIB=$(g 500) ;;
-    1k_1t)   echo GIB=$(g 1000) ;;
-    1k_2t)   echo GIB=$(g 2000) ;;
-    1k_4t)   echo GIB=$(g 4000) ;;
-    1k_8t)   echo GIB=$(g 8000) ;;
-    91_0.5t) echo GIB=$(g 500) KEY_SIZE=48 VALUE_SIZE=43 ;;
-    91_1t)   echo GIB=$(g 1000) KEY_SIZE=48 VALUE_SIZE=43 ;;
-    91_2t)   echo GIB=$(g 2000) KEY_SIZE=48 VALUE_SIZE=43 ;;
-    91_4t)   echo GIB=$(g 4000) KEY_SIZE=48 VALUE_SIZE=43 ;;
-    91_8t)   echo GIB=$(g 8000) KEY_SIZE=48 VALUE_SIZE=43 ;;
-    10k_1t)  echo GIB=$(g 1000) VALUE_SIZE=10216 ;;
-    lz4_1k)  echo GIB=$(g 1000) COMPRESSION=lz4 ;;
-    lz4_91)  echo GIB=$(g 1000) KEY_SIZE=48 VALUE_SIZE=43 COMPRESSION=lz4 ;;
-    256m4)   echo GIB=$(g 1000) LEVEL_MULT=4 ;;
-    1024m10) echo GIB=$(g 1000) LEVEL_BASE=1073741824 ;;
-    u25)     echo GIB=$(g 1000) TRACE="$(trace 0.25)" ;;
-    u50)     echo GIB=$(g 1000) TRACE="$(trace 0.5)" ;;
-    u100)    echo GIB=$(g 1000) TRACE="$(trace 1.0)" ;;
+    1kb_500gb)          echo GIB=$(g 500) ;;
+    1kb_1tb)            echo GIB=$(g 1000) ;;
+    1kb_2tb)            echo GIB=$(g 2000) ;;
+    1kb_4tb)            echo GIB=$(g 4000) ;;
+    1kb_8tb)            echo GIB=$(g 8000) ;;
+    91b_500gb)          echo GIB=$(g 500) KEY_SIZE=48 VALUE_SIZE=43 ;;
+    91b_1tb)            echo GIB=$(g 1000) KEY_SIZE=48 VALUE_SIZE=43 ;;
+    91b_2tb)            echo GIB=$(g 2000) KEY_SIZE=48 VALUE_SIZE=43 ;;
+    91b_4tb)            echo GIB=$(g 4000) KEY_SIZE=48 VALUE_SIZE=43 ;;
+    91b_8tb)            echo GIB=$(g 8000) KEY_SIZE=48 VALUE_SIZE=43 ;;
+    10kb_1tb)           echo GIB=$(g 1000) VALUE_SIZE=10216 ;;
+    1kb_1tb_lz4)        echo GIB=$(g 1000) COMPRESSION=lz4 ;;
+    91b_1tb_lz4)        echo GIB=$(g 1000) KEY_SIZE=48 VALUE_SIZE=43 COMPRESSION=lz4 ;;
+    1kb_1tb_l1-256mb-x4) echo GIB=$(g 1000) LEVEL_MULT=4 ;;
+    1kb_1tb_l1-1gb)     echo GIB=$(g 1000) LEVEL_BASE=1073741824 ;;
+    1kb_1tb_uniq25)     echo GIB=$(g 1000) TRACE="$(trace 0.25)" ;;
+    1kb_1tb_uniq50)     echo GIB=$(g 1000) TRACE="$(trace 0.5)" ;;
+    1kb_1tb_uniq100)    echo GIB=$(g 1000) TRACE="$(trace 1.0)" ;;
     *) echo "unknown configuration $1" >&2; return 1 ;;
   esac
 }
@@ -107,7 +110,7 @@ ycsb_done() {
 ycsb() {
   local id=$1 db=$2 c=$3 letters=$4; shift 4
   ycsb_done "$id" "$db" "$letters" && { log "[$id] $letters done earlier"; return; }
-  [ -e "$DB_ROOT/$id/$db" ] || { echo "[$id] $DB_ROOT/$id/$db is missing (deleted?); rerun with KEEP=1 or remove $OUT/$id" >&2; exit 1; }
+  [ -e "$DB_ROOT/$id/$db" ] || { echo "[$id] $DB_ROOT/$id/$db is missing; remove $OUT/$id to load it again" >&2; exit 1; }
   local kv; kv=$(kv_of "$c")
   python3 "$REPO/fast27_ae/run_ycsb.py" --run-id "ycsb/$id" --db-root "$DB_ROOT/$id" --out-root "$OUT" \
     --staging-root "$DB_ROOT/${id}_staging" --dbs "$db:$(gib_of "$c"):${kv%:*}:${kv#*:}" --workloads "$letters" \
@@ -115,15 +118,18 @@ ycsb() {
   rm -rf "${DB_ROOT:?}/${id}_staging"
 }
 
-# drop ID: delete the DB unless KEEP=1.
-drop() { [ "${KEEP:-0}" = 1 ] || rm -rf "${DB_ROOT:?}/$1"; }
+# drop ID: delete an F2Load DB once it is measured, unless KEEP=1, to leave space for the experiments
+# that follow; F2Load loads it again in seconds to minutes. The baseline DBs (baseline_*, fillseq_*,
+# flushonly_*) take hours to load, so they are kept and later scripts reuse them.
+drop() {
+  case $1 in f2load_*) [ "${KEEP:-0}" = 1 ] || rm -rf "${DB_ROOT:?}/$1" ;; esac
+}
 
-# f2 ID CFG [VAR=value...] / base ID CFG [VAR=value...]: load one configuration with either loader,
-# then delete the DB.
+# f2 ID CFG [VAR=value...] / base ID CFG [VAR=value...]: load one configuration with either loader.
 f2()   { local id=$1 c=$2; shift 2; load f2load "$id" $(cfg "$c") "$@"; drop "$id"; }
 base() { local id=$1 c=$2; shift 2; load baseline "$id" $(cfg "$c") "$@"; drop "$id"; }
 
-# measure LOADER ID CFG LETTERS [VAR=value...]: load, run the YCSB/MixGraph cells, delete the DB.
+# measure LOADER ID CFG LETTERS [VAR=value...]: load (or reuse a kept DB), then run the YCSB/MixGraph cells.
 measure() {
   local loader=$1 id=$2 c=$3 letters=$4 db; shift 4
   db=f2load; [ "$loader" = baseline ] && db=baseline

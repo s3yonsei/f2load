@@ -5,7 +5,7 @@
 #   phase2  stock RocksDB 10.10.1 reopens the DB and waits until no compaction is pending
 # The loading time is phase1; phase2 is recorded separately.
 #
-#   DB_ROOT=/path/on/the/ssd RUN_ID=f2_100g GIB=100 fast27_ae/load_f2load.sh
+#   DB_ROOT=/path/on/the/ssd RUN_ID=f2load_100gb GIB=100 fast27_ae/load_f2load.sh
 #
 # Required:  DB_ROOT     directory on the device under test
 #            RUN_ID      name of this run
@@ -13,7 +13,7 @@
 #                        48 / 43 the 91 B pairs
 #            THREADS (32)          background jobs and materialization workers
 #            EXACT_MEMBERSHIP (0)  1 turns on exact key preservation (the per-key membership bitmaps)
-#            PLR_ERROR_BOUND (16), VCOMP_KMV_SAMPLES (512), VCOMP_KMV_RANGE_BUCKETS (8)
+#            PLR_ERROR_BOUND (16), KMV_SAMPLES (512), KMV_RANGE_BUCKETS (8)
 #            TRACE                 key-id trace for skewed inputs (tools/generate_load_trace.py)
 #            P1_EXTRA              extra fillvirtual flags
 #            MAX_BG_JOBS, COMPRESSION, BLOOM_BITS, COMPACTION_PRI, LEVEL_BASE, LEVEL_MULT as in load_baseline.sh
@@ -35,7 +35,6 @@ GIB=${GIB:-1000}
 KEY_SIZE=${KEY_SIZE:-24}
 VALUE_SIZE=${VALUE_SIZE:-1000}
 NUM=$(( GIB * 1073741824 / (KEY_SIZE + VALUE_SIZE) ))
-export VCOMP_KMV_SAMPLES=${VCOMP_KMV_SAMPLES:-512} VCOMP_KMV_RANGE_BUCKETS=${VCOMP_KMV_RANGE_BUCKETS:-8}
 EXACT=--vcomp_exact_membership=true
 [ "${EXACT_MEMBERSHIP:-0}" = 0 ] && EXACT=--vcomp_exact_membership=false
 DBROOT=$DB_ROOT/$RUN_ID
@@ -61,6 +60,7 @@ COMMON=(--statistics=1 --stats_interval_seconds=60 --stats_per_interval=1 --repo
 P1=("${COMMON[@]}" --db="$DB_M" --report_file="$OUT/phase1/report.rep"
   --benchmarks=fillvirtual,flush,compact0,waitforcompaction,stats,levelstats
   --use_virtual_compaction=true --plr_error_bound="${PLR_ERROR_BOUND:-16}" --memtable_flush_size=64
+  --vcomp_kmv_samples="${KMV_SAMPLES:-512}" --vcomp_kmv_range_buckets="${KMV_RANGE_BUCKETS:-8}"
   --vcomp_register_batch_max=256 --vcomp_visible_l0_batch_mb=0
   --vcomp_log_apply_timing=false --vcomp_sort_detail_timing=false
   --vcomp_phase1_shards=8 --vcomp_materialize_workers="$THREADS" "$EXACT")

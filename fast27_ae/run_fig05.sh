@@ -10,5 +10,5 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
 [ "$BASELINE" = run ] || { log "Figure 5 measures only the baseline and is drawn from the baseline logs; BASELINE=run loads it"; exit 0; }
-for c in 1k_1t 1k_4t lz4_1k 256m4 u25; do measure baseline base_${c}_r1 $c c; done
+for c in 1kb_1tb 1kb_4tb 1kb_1tb_lz4 1kb_1tb_l1-256mb-x4 1kb_1tb_uniq25; do measure baseline baseline_${c}_r1 $c c; done
 log "Figure 5 done; run fast27_ae/plot.py fig05"

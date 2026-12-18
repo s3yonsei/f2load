@@ -62,6 +62,11 @@ size_t VirtualSSTKMVSamples();
 // Fixed number of range-local KMV buckets retained per virtual SST.
 size_t VirtualSSTKMVRangeBuckets();
 
+// Set the two values above (db_bench --vcomp_kmv_samples and
+// --vcomp_kmv_range_buckets). 0 restores the default.
+void SetVirtualSSTKMVSamples(size_t n);
+void SetVirtualSSTKMVRangeBuckets(size_t n);
+
 // Build range-local KMV sketches from sorted unique keys. The total KMV sample
 // budget is split across ranges, so metadata remains bounded per vSST.
 std::vector<KMVRangeSketch> BuildKMVRangeSketchesFromSortedKeys(

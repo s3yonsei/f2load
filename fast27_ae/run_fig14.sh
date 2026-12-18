@@ -9,5 +9,7 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
-for k in ${KMV:-128 256 512 1024 2048}; do f2 f2load_kmv${k}_1kb_1tb_r1 1kb_1tb KMV_SAMPLES=$k; done
+KMV=${KMV:-128 256 512 1024 2048}
+steps $(wc -w <<< "$KMV")
+for k in $KMV; do step f2load_kmv${k}_1kb_1tb_r1; f2 f2load_kmv${k}_1kb_1tb_r1 1kb_1tb KMV_SAMPLES=$k; done
 log "Figure 14 done; run fast27_ae/plot.py fig14"

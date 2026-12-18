@@ -11,8 +11,10 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
-for i in $(seq 1 "${REPS:-5}"); do
-  measure f2load f2load_1kb_1tb_r$i 1kb_1tb abcdefm
-  [ "$BASELINE" = run ] && measure baseline baseline_1kb_1tb_r$i 1kb_1tb abcdefm
+REPS=${REPS:-5}
+steps $(( REPS * $([ "$BASELINE" = run ] && echo 2 || echo 1) ))
+for i in $(seq 1 "$REPS"); do
+  step f2load_1kb_1tb_r$i; measure f2load f2load_1kb_1tb_r$i 1kb_1tb abcdefm
+  [ "$BASELINE" = run ] && step baseline_1kb_1tb_r$i && measure baseline baseline_1kb_1tb_r$i 1kb_1tb abcdefm
 done
 log "Figures 10 and 11 done; run fast27_ae/plot.py fig10 fig11"

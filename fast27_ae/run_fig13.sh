@@ -12,10 +12,12 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
-for i in $(seq 1 "${REPS:-1}"); do
-  for c in ${CFGS:-91b_1tb 10kb_1tb 1kb_2tb 1kb_4tb 1kb_8tb 1kb_1tb_uniq25 1kb_1tb_uniq50 1kb_1tb_uniq100 1kb_1tb_lz4 1kb_1tb_l1-256mb-x4 1kb_1tb_l1-1gb}; do
-    measure f2load f2load_exact_${c}_r$i $c ca EXACT_MEMBERSHIP=1
-    [ "$BASELINE" = run ] && measure baseline baseline_${c}_r$i $c ca
+REPS=${REPS:-1} CFGS=${CFGS:-91b_1tb 10kb_1tb 1kb_2tb 1kb_4tb 1kb_8tb 1kb_1tb_uniq25 1kb_1tb_uniq50 1kb_1tb_uniq100 1kb_1tb_lz4 1kb_1tb_l1-256mb-x4 1kb_1tb_l1-1gb}
+steps $(( REPS * $(wc -w <<< "$CFGS") * $([ "$BASELINE" = run ] && echo 2 || echo 1) ))
+for i in $(seq 1 "$REPS"); do
+  for c in $CFGS; do
+    step f2load_exact_${c}_r$i; measure f2load f2load_exact_${c}_r$i $c ca EXACT_MEMBERSHIP=1
+    [ "$BASELINE" = run ] && step baseline_${c}_r$i && measure baseline baseline_${c}_r$i $c ca
   done
 done
 log "Figure 13 done; run fast27_ae/plot.py fig13"

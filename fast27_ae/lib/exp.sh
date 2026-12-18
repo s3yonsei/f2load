@@ -11,7 +11,69 @@ BASELINE=${BASELINE:-logs}
 case $BASELINE in logs|run) ;; *) echo "BASELINE must be logs or run" >&2; exit 1 ;; esac
 mkdir -p "$OUT"
 
-log() { echo "[$(date '+%F %T')] $*"; }
+# a line that starts with \r\033[K overwrites the progress bar instead of following it
+log() { [ -t 1 ] && printf '\r\033[K'; echo "[$(date '+%F %T')] $*"; }
+
+# Progress. A script declares how many steps it has (steps N) and announces each one (step NAME).
+# While a load or a YCSB run is going, a progress bar is redrawn on the terminal every second. When the
+# output is not a terminal (e.g. redirected to a file), a status line is written every minute instead.
+STEP=0 STEPS=0 MON=
+steps() { STEPS=$1; }
+step() { STEP=$((STEP + 1)); log "== step $STEP of $STEPS: $*"; }
+trap '[ -n "$MON" ] && kill "$MON" 2>/dev/null; true' EXIT
+
+# status KIND ID ARG...: "PERCENT TEXT" on what a running load or YCSB run has done so far
+# (PERCENT is - when it cannot be known)
+status() {
+  local kind=$1 id=$2 ops done n
+  case $kind in
+    baseline)   # ARG: number of keys to insert (0 when unknown)
+      ops=$(awk -F, 'NR > 1 { s += $2 } END { printf "%d", s }' "$OUT/$id/report.rep" 2>/dev/null || echo 0)
+      if [ "$3" -gt 0 ] && [ "$ops" -lt "$3" ]; then echo "$(( ops * 100 / $3 )) inserting keys"
+      elif [ "$3" -gt 0 ]; then echo "- waiting for the last flushes and compactions"
+      else echo "- $ops keys inserted"; fi ;;
+    f2load)
+      case $(grep -o 'phase[12]_STARTED' "$OUT/$id/driver.log" 2>/dev/null | tail -1) in
+        phase2_STARTED) echo "- phase 2 of 2, stock RocksDB checks the DB" ;;
+        *) echo "- phase 1 of 2, F2Load builds the DB" ;;
+      esac ;;
+    ycsb)       # ARG: DB name, workload letters, seconds the current cell has run
+      n=${#4}; done=$(ls "$OUT/ycsb/$id"/"$3"__*/result.json 2>/dev/null | wc -l)
+      ops=$(( $5 * 100 / (${YCSB_SECONDS:-300} + 60) )); [ "$ops" -gt 99 ] && ops=99
+      echo "$(( (done * 100 + (done < n ? ops : 0)) / n )) YCSB cell $(( done < n ? done + 1 : n )) of $n" ;;
+  esac
+}
+
+# bar PERCENT: a 30-character bar, or a moving block when the percentage is unknown
+bar() {
+  local b='##############################' e='..............................' k
+  if [ "$1" = - ]; then k=$(( $(date +%s) % 27 )); echo "[${e:0:k}<=>${e:0:27-k}]  --%"
+  else k=$(( $1 * 30 / 100 )); printf '[%s%s] %3d%%' "${b:0:k}" "${e:0:30-k}" "$1"; fi
+}
+
+# monitor KIND ID ARG...: show progress until stopped (unmonitor)
+monitor() {
+  local t0; t0=$(date +%s)
+  ( set +eu +o pipefail   # a failed probe must not stop the monitor
+    cell=$t0 last=0
+    while sleep 1; do
+      now=$(date +%s); el=$(( now - t0 ))
+      if [ "$1" = ycsb ]; then   # time the current cell has run, for its share of the bar
+        d=$(ls "$OUT/ycsb/$2"/"$3"__*/result.json 2>/dev/null | wc -l)
+        [ "$d" != "$last" ] && { cell=$now; last=$d; }
+        set -- "${@:1:4}" $(( now - cell ))
+      fi
+      read -r pct text <<< "$(status "$@")"
+      t=$(printf '%d:%02d:%02d' $(( el / 3600 )) $(( el % 3600 / 60 )) $(( el % 60 )))
+      if [ -t 2 ]; then
+        printf '\r\033[K%s  step %s/%s %s: %s  %s' "$(bar "$pct")" "$STEP" "$STEPS" "$2" "$text" "$t" >&2
+      elif [ $(( el % ${PROGRESS_SECS:-60} )) = 0 ]; then
+        log "   [$2] ${pct}% $text, $t elapsed" | sed 's/ -% / /'
+      fi
+    done ) &
+  MON=$!
+}
+unmonitor() { [ -n "$MON" ] && kill "$MON" 2>/dev/null; MON=; [ -t 2 ] && printf '\r\033[K' >&2; true; }
 
 # SCALE_PCT (100) shrinks every dataset to that percentage, for a quick trial of a script.
 SCALE_PCT=${SCALE_PCT:-100}
@@ -93,7 +155,14 @@ load() {
   # the baseline replays a key trace only in MODE=trace
   if [ "$loader" = baseline ] && [[ " $* " == *" TRACE="* ]] && [[ " $* " != *" MODE="* ]]; then set -- "$@" MODE=trace; fi
   log "[$id] $loader $*"
+  # keys to insert, for the baseline's progress line (unknown when a trace is replayed)
+  local gib=1000 k=24 v=1000 a
+  for a in "$@"; do
+    case $a in GIB=*) gib=${a#*=} ;; KEY_SIZE=*) k=${a#*=} ;; VALUE_SIZE=*) v=${a#*=} ;; MODE=trace) gib=0 ;; esac
+  done
+  monitor "$loader" "$id" $(( gib * 1073741824 / (k + v) ))
   env "$@" OUT_ROOT="$OUT" DB_ROOT="$DB_ROOT" RUN_ID="$id" "$REPO/fast27_ae/load_$loader.sh"
+  unmonitor
   done_load "$id" || { echo "[$id] load failed; see $OUT/$id" >&2; exit 1; }
 }
 
@@ -112,9 +181,12 @@ ycsb() {
   ycsb_done "$id" "$db" "$letters" && { log "[$id] $letters done earlier"; return; }
   [ -e "$DB_ROOT/$id/$db" ] || { echo "[$id] $DB_ROOT/$id/$db is missing; remove $OUT/$id to load it again" >&2; exit 1; }
   local kv; kv=$(kv_of "$c")
+  monitor ycsb "$id" "$db" "$letters"
   python3 "$REPO/fast27_ae/run_ycsb.py" --run-id "ycsb/$id" --db-root "$DB_ROOT/$id" --out-root "$OUT" \
     --staging-root "$DB_ROOT/${id}_staging" --dbs "$db:$(gib_of "$c"):${kv%:*}:${kv#*:}" --workloads "$letters" \
-    --duration "${YCSB_SECONDS:-300}" --cache-gib "$(cache_gib "$c")" "$@"
+    --duration "${YCSB_SECONDS:-300}" --cache-gib "$(cache_gib "$c")" "$@" |
+    while IFS= read -r l; do [ -t 1 ] && printf '\r\033[K'; printf '%s\n' "$l"; done
+  unmonitor
   rm -rf "${DB_ROOT:?}/${id}_staging"
 }
 

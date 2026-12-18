@@ -111,13 +111,13 @@ and measures the baseline itself, which takes much longer.
 
 | Figure | Paper | Claims from the paper | Script | Time (default) | Time (`BASELINE=run`) |
 |---|---|---|---|---|---|
-| Figure 8 | §5.2 | F2Load loads 16.6–47.9× faster than the baseline with 1 KB pairs (13.3 hours to 48 minutes at 8 TB) and 24.3× faster with 91 B pairs at 8 TB. With 1 KB pairs it also writes 95–97% less to disk, and `run_fig08.sh` prints the bytes each load writes. | `run_fig08.sh` | 3 h | 4 days |
-| Figure 9 | §5.2 | Registering a vSST takes 4.94 ms against 96.9 ms for a flush, and a virtual compaction 1.02 ms against 676.7 ms for a compaction. | `run_fig09.sh` | 5 min | 1.2 h |
-| Figures 10, 11 | §5.3 | F2Load's per-level sizes are within about 1% of the baseline's and its SST count within 2%. Under YCSB A–F and MixGraph, throughput differs by less than 1% except on YCSB C (up to 8%). On A, B, D and F, filter checks differ by less than 3% and positive lookups by less than 0.1 percentage points. | `run_fig10_11.sh` | 4 h | 14 h |
-| Figure 12 | §5.3 | Exact key preservation recovers 99.61% of the ingested keys and never creates a key that was not inserted. Positive lookups match the baseline within 0.3 percentage points on YCSB C and 0.6 on MixGraph. | `run_fig12.sh` | 1.5 h | with Figures 10, 11 |
-| Figure 13 | §5.4 | Across ten loading configurations, F2Load follows the baseline. YCSB C throughput stays within 8%, YCSB A throughput within 6% and compaction writes within 5%. | `run_fig13.sh` | 4 h per repetition | 30 h per repetition |
-| Memory (no figure) | §5.5 | F2Load's peak memory is 0.12% of the dataset size with 1 KB pairs and 0.47% with 100 B pairs. The exact key preservation bitmaps add 0.02% and 0.27% with 1 KB and 91 B pairs. | `run_memory.sh` | 20 min | 20 min |
-| Figure 14 | §5.6 | Raising the KMV sample budget from 512 to 2048 lowers the DB size deviation from 3.2% to 0.3% but makes loading 4.7× slower. | `run_fig14.sh` | 40 min | 40 min |
+| Figure 8 | §5.2 | F2Load loads much faster than the baseline at every dataset size (16.6–47.9× with 1 KB pairs, 24.3× with 91 B pairs at 8 TB). It also writes far less to disk (95–97% less with 1 KB pairs). | `run_fig08.sh` | 3 h | 4 days |
+| Figure 9 | §5.2 | F2Load's virtual operations are far cheaper than the real ones. Registering a vSST is much faster than a flush (about 20×), and a virtual compaction much faster than a compaction (about 660×). | `run_fig09.sh` | 5 min | 1.2 h |
+| Figures 10, 11 | §5.3 | F2Load builds nearly the same LSM-tree as the baseline (per-level sizes within about 1%, SST count within 2%). Workloads behave the same on both DBs (throughput within 1% under YCSB A–F and MixGraph except YCSB C, which is within 8%), and so do filter checks and positive lookups. | `run_fig10_11.sh` | 4 h | 14 h |
+| Figure 12 | §5.3 | With exact key preservation, the DB holds almost exactly the inserted keys (99.6% of them, and no key that was never inserted). Positive lookups then match the baseline (within 0.6 percentage points). | `run_fig12.sh` | 1.5 h | with Figures 10, 11 |
+| Figure 13 | §5.4 | F2Load follows the baseline across different loading configurations (YCSB C throughput within 8%, YCSB A throughput within 6% and compaction writes within 5%). | `run_fig13.sh` | 4 h per repetition | 30 h per repetition |
+| Memory (no figure) | §5.5 | F2Load needs only a small fraction of the dataset size in memory (under 0.5%), and exact key preservation adds little to it (under 0.3%). | `run_memory.sh` | 20 min | 20 min |
+| Figure 14 | §5.6 | A larger KMV sample budget makes the DB size more accurate but loading slower (from 512 to 2048 samples, the size deviation drops from 3.2% to 0.3% and loading becomes 4.7× slower). | `run_fig14.sh` | 40 min | 40 min |
 
 ### 1. Evaluation environment
 
@@ -162,7 +162,7 @@ also generated once and kept there. On the provided server, `/mnt/kvafa/vcomp/ae
 └── traces/                           key traces for Figures 3 and 13
 ```
 
-`plot.py` prints the numbers of each figure next to the paper's, and writes the figure to
+`plot.py` prints the numbers behind each figure as a table and writes the figure to
 `fast27_ae/results/figures/`. It takes the baseline from your `BASELINE=run` runs when they exist and
 from `fast27_ae/baseline_logs/` otherwise, and says which one it used. Without arguments it draws
 every figure whose runs exist.
@@ -196,16 +196,134 @@ leveled compaction with a 256 MiB L1 and ×10 per level, direct I/O and 32 backg
 YCSB and MixGraph (`fast27_ae/run_ycsb.py`) run for 300 seconds with 32 client threads and a block
 cache of 50 GiB per TB of data, on a hard-linked copy of the DB.
 
-### 3. Motivation experiments
+### 3. Examples
+
+Below are examples for five of the experiments, each with the command, the table `plot.py` prints
+and the figure it draws. They were made on the provided server, from the runs behind the paper and,
+for Figure 12, from one run of its script, so your numbers should be close.
+
+#### Figure 8
+
+```bash
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
+$ fast27_ae/plot.py fig08
+```
+
+```
+== Figure 8 ==
+  config       baseline min  F2Load min  speedup  baseline GB written  F2Load GB written  write reduction %  baseline source
+  1 KB 500 GB          31.7        0.70     45.3                6,314                375               94.1             ours
+  1 KB 1 TB            66.5        1.73     38.4               14,135                829               94.1             ours
+  1 KB 2 TB           152.0        4.63     32.8               32,754              1,554               95.3             ours
+  1 KB 4 TB           330.7       13.38     24.7               76,909              2,952               96.2             ours
+  1 KB 8 TB           716.4       48.42     14.8              169,898              6,696               96.1             ours
+  91 B 500 GB          83.5        2.49     33.5                7,224                402               94.4             ours
+  91 B 1 TB           170.4        5.54     30.8               16,309                872               94.7             ours
+  91 B 2 TB           342.4       11.68     29.3               36,999              1,632               95.6             ours
+  91 B 4 TB           709.6       23.88     29.7               84,704              3,125               96.3             ours
+  91 B 8 TB               -       74.03        -                    -              7,135                  -             ours
+```
+
+![Figure 8 example](fast27_ae/examples/fig08.png)
+
+#### Figure 9
+
+```bash
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig09.sh
+$ fast27_ae/plot.py fig09
+```
+
+```
+== Figure 9 ==
+  operation                                                                   stages (ms)  total ms
+  baseline flush                        sort=25.38 SST build=63.45 write=79.31 other=9.78    177.92
+  F2Load vSST registration                        sort=0.596 PLR fit=0.183 register=0.086     0.865
+  baseline compaction        read=76.1 merge=192.8 SST build=163.5 write=410.3 other=50.5     893.2
+  F2Load virtual compaction              merge=2.577 split=0.609 commit=3.467 other=0.963     7.615
+  baseline source: ours
+```
+
+![Figure 9 example](fast27_ae/examples/fig09.png)
+
+#### Figures 10 and 11
+
+```bash
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig10_11.sh
+$ fast27_ae/plot.py fig10 fig11
+```
+
+```
+== Figure 10 ==
+  level       baseline GB  F2Load GB  diff %  baseline SSTs  F2Load SSTs
+  L1                  0.2        0.2  -29.04              4            2
+  L2                  2.5        2.4   -1.01             47           44
+  L3                 25.0       25.0   -0.06            440          438
+  L4                249.9      249.8   -0.06          4,119        4,218
+  L5                489.7      492.5    0.57          8,875        8,913
+  total SSTs                                         13,485       13,616
+  baseline source: ours
+
+== Figure 11 ==
+  workload   base Kops/s  F2 Kops/s  diff %  base pos %  F2 pos %  base filt  F2 filt  base comp GB  F2 comp GB  runs
+  workloada        681.3      672.8    -1.3       86.74     86.75      8.885    8.868         756.6       736.2   5/5
+  workloadb        887.7      882.0    -0.6       83.26     83.29      4.025    4.039         134.2       131.3   5/5
+  workloadc      1,130.0    1,135.8     0.5       60.29     63.31      3.441    3.347           0.0         0.0   5/5
+  workloadd      1,877.9    1,895.0     0.9       91.44     91.18      1.064    0.985           0.0         0.0   5/5
+  workloade         67.3       67.6     0.5           -         -          -        -           0.0         0.0   5/5
+  workloadf        530.4      529.8    -0.1       86.28     86.32      5.874    5.885         718.4       712.4   5/5
+  mixgraph         506.1      506.7     0.1       77.90     76.85      4.051    3.941          14.1        11.0   5/5
+  baseline source: ours
+```
+
+![Figure 10 example](fast27_ae/examples/fig10.png)
+![Figure 11 example](fast27_ae/examples/fig11.png)
+
+#### Figure 12
+
+```bash
+$ REPS=1 DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig12.sh
+$ fast27_ae/plot.py fig12
+```
+
+```
+== Figure 12, key sets ==
+  run                      recovered %  extra keys  load min
+  f2load_exact_1kb_1tb_r1     100.0000           0      2.10
+
+== Figure 12, workloads ==
+  workload   base pos %  F2 pos %  diff pp  base Kops/s  F2 Kops/s  baseline source
+  workloadc       60.29     60.29    -0.00      1,130.0    1,047.2             ours
+  mixgraph        77.90     78.23     0.33        506.1      533.0             ours
+```
+
+![Figure 12 example](fast27_ae/examples/fig12.png)
+
+#### Memory
+
+```bash
+$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_memory.sh
+$ fast27_ae/plot.py memory
+```
+
+```
+== Memory (§5.5) ==
+  pairs  exact keys  peak RSS GB  % of dataset
+  1 KB          off         0.47         0.043
+  1 KB           on         0.78         0.073
+  91 B          off         1.69         0.158
+  91 B           on         4.99         0.465
+```
+
+### 4. Motivation experiments
 
 The measurements of §2 and §3 involve only the baseline and other loading methods, not F2Load. Their
 scripts work the same way as those above.
 
 | Figure | Paper | Claims from the paper | Script | Time (default) | Time (`BASELINE=run`) |
 |---|---|---|---|---|---|
-| Figure 2 | §2.2 | Loading through flushes and compactions takes hours and grows about 2.2× per doubling of the dataset size. Smaller KV pairs and compression make it slower, and key merging and SST building take more of the compaction time than I/O. | `run_fig02.sh` | baseline logs only | 4 days |
-| Figure 3 | §3.1 | Flush-only and fillseq load 3.6× and 5.8× faster than the baseline but leave a different tree. A YCSB C lookup checks about 10K, 3.4 and 1 filters on flush-only, the baseline and fillseq, and YCSB A writes 440 GB by compaction on fillseq against 812 GB on the baseline. | `run_fig03.sh` | 3 h | 5 h |
-| Figure 5 | §3.2 | The loading configuration changes the final tree. Across configurations, YCSB C filter checks per lookup vary by up to 73% and throughput by up to 169%. | `run_fig05.sh` | baseline logs only | 12 h |
+| Figure 2 | §2.2 | Loading through flushes and compactions takes hours and grows faster than the dataset size (about 2.2× per doubling). Smaller KV pairs and compression make it slower, and most of the compaction time goes to key merging and SST building rather than I/O. | `run_fig02.sh` | baseline logs only | 4 days |
+| Figure 3 | §3.1 | Faster loading methods such as flush-only and fillseq (3.6× and 5.8× faster) leave a different tree, so workloads behave differently on them (YCSB C checks about 10K, 3.4 and 1 filters per lookup on flush-only, the baseline and fillseq, and YCSB A compaction writes drop by about half on fillseq). | `run_fig03.sh` | 3 h | 5 h |
+| Figure 5 | §3.2 | The loading configuration changes the final tree, and with it the workload results (YCSB C filter checks vary by up to 73% and throughput by up to 169%). | `run_fig05.sh` | baseline logs only | 12 h |
 
 ## Notes for Evaluators
 

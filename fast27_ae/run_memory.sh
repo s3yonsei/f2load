@@ -9,8 +9,9 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
+steps 4
 for c in 1kb_1tb 91b_1tb; do
-  f2 f2load_${c}_r1 $c
-  f2 f2load_exact_${c}_r1 $c EXACT_MEMBERSHIP=1
+  step f2load_${c}_r1; f2 f2load_${c}_r1 $c
+  step f2load_exact_${c}_r1; f2 f2load_exact_${c}_r1 $c EXACT_MEMBERSHIP=1
 done
 log "Memory done; run fast27_ae/plot.py memory"

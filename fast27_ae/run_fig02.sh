@@ -12,10 +12,12 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
 [ "$BASELINE" = run ] || { log "Figure 2 measures only the baseline and is drawn from the baseline logs; BASELINE=run loads it"; exit 0; }
-for kv in ${KV:-1kb 91b}; do
-  for s in ${SIZES:-500gb 1tb 2tb 4tb 8tb}; do base baseline_${kv}_${s}_r1 ${kv}_$s; done
+KV=${KV:-1kb 91b} SIZES=${SIZES:-500gb 1tb 2tb 4tb 8tb}
+steps $(( $(wc -w <<< "$KV") * $(wc -w <<< "$SIZES") + 6 ))
+for kv in $KV; do
+  for s in $SIZES; do step baseline_${kv}_${s}_r1; base baseline_${kv}_${s}_r1 ${kv}_$s; done
 done
-base baseline_1kb_1tb_lz4_r1 1kb_1tb_lz4
-base baseline_91b_1tb_lz4_r1 91b_1tb_lz4
-for c in 1kb_1tb 1kb_1tb_lz4 91b_1tb 91b_1tb_lz4; do base baseline_profile_${c}_r1 $c PROFILE=1; done
+step baseline_1kb_1tb_lz4_r1; base baseline_1kb_1tb_lz4_r1 1kb_1tb_lz4
+step baseline_91b_1tb_lz4_r1; base baseline_91b_1tb_lz4_r1 91b_1tb_lz4
+for c in 1kb_1tb 1kb_1tb_lz4 91b_1tb 91b_1tb_lz4; do step baseline_profile_${c}_r1; base baseline_profile_${c}_r1 $c PROFILE=1; done
 log "Figure 2 done; run fast27_ae/plot.py fig02"

@@ -28,10 +28,12 @@ print(f'[{d.name}] loading time {sec:,.0f} s, disk writes {gb:,.1f} GB')
 PY
 }
 
-for kv in ${KV:-1kb 91b}; do
-  for s in ${SIZES:-500gb 1tb 2tb 4tb 8tb}; do
-    f2 f2load_${kv}_${s}_r1 ${kv}_$s; writes_line f2load_${kv}_${s}_r1
-    if [ "$BASELINE" = run ]; then base baseline_${kv}_${s}_r1 ${kv}_$s; writes_line baseline_${kv}_${s}_r1; fi
+KV=${KV:-1kb 91b} SIZES=${SIZES:-500gb 1tb 2tb 4tb 8tb}
+steps $(( $(wc -w <<< "$KV") * $(wc -w <<< "$SIZES") * $([ "$BASELINE" = run ] && echo 2 || echo 1) ))
+for kv in $KV; do
+  for s in $SIZES; do
+    step f2load_${kv}_${s}_r1; f2 f2load_${kv}_${s}_r1 ${kv}_$s; writes_line f2load_${kv}_${s}_r1
+    if [ "$BASELINE" = run ]; then step baseline_${kv}_${s}_r1; base baseline_${kv}_${s}_r1 ${kv}_$s; writes_line baseline_${kv}_${s}_r1; fi
   done
 done
 log "Figure 8 done; run fast27_ae/plot.py fig08"

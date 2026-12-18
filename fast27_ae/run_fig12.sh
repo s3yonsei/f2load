@@ -10,8 +10,11 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 . "$REPO/fast27_ae/lib/exp.sh"
 
-for i in $(seq 1 "${REPS:-5}"); do
+REPS=${REPS:-5}
+steps "$REPS"
+for i in $(seq 1 "$REPS"); do
   id=f2load_exact_1kb_1tb_r$i
+  step $id
   if done_load $id && [ -s "$OUT/$id/keyset.txt" ] && ycsb_done $id f2load cm; then log "[$id] done earlier"; continue; fi
   NEED_DB=1 load f2load $id GIB="$(g 1000)" EXACT_MEMBERSHIP=1
   [ -s "$OUT/$id/keyset.txt" ] || "$REPO/build/f2load_keyset_check" --db "$DB_ROOT/$id/f2load" --num $(( $(g 1000) * 1073741824 / 1024 )) > "$OUT/$id/keyset.txt"

@@ -112,8 +112,8 @@ def peak_rss_gb(d, phase='phase1'):
 
 
 def dataset_bytes(d):
-    m = re.search(r'dataset=(\d+)GiB', read(d / 'manifest.txt'))
-    return int(m.group(1)) * GIB
+    m = re.search(r'key=(\d+) value=(\d+) num=(\d+)', read(d / 'manifest.txt'))
+    return int(m.group(3)) * (int(m.group(1)) + int(m.group(2)))
 
 
 def ycsb(d, db, wl):
@@ -149,11 +149,13 @@ def fmt(x, d=1):
     return '-' if x is None else f'{x:,.{d}f}'
 
 
-def table(title, head, rows):
-    print(f'\n== {title}')
+def table(title, head, rows, src=None):
+    print(f'\n== {title} ==')
     w = [max(len(str(r[i])) for r in [head] + rows) for i in range(len(head))]
     for r in [head] + rows:
         print('  ' + '  '.join(str(c).rjust(w[i]) if i else str(c).ljust(w[i]) for i, c in enumerate(r)))
+    if src:
+        print(f'  baseline source: {src}')
 
 
 # ---------- drawing ----------
@@ -167,6 +169,10 @@ except ImportError:
     plt = None
 
 BASE_C, F2_C, ALT_C = '#4C72B0', '#DD8452', '#55A868'
+# Stage colors of the time breakdowns (Figures 2c and 9), from Paul Tol's muted scheme
+STAGE_C = {'sort': '#332288', 'read': '#88CCEE', 'merge': '#44AA99', 'SST build': '#117733', 'write': '#DDCC77',
+           'compress': '#999933', 'decompress': '#AA4499', 'other': '#DDDDDD',
+           'PLR fit': '#CC6677', 'register': '#882255', 'split': '#6699CC', 'commit': '#661100'}
 
 
 def style(system):
@@ -200,7 +206,35 @@ def bars(ax, labels, series, ylabel, title, log=False):
         ax.set_ylim(bottom=0)
 
 
-def save(fig, name, title):
+def dots(ax, labels, series, ylabel, title, log=False):
+    """One marker per run, as in the paper's fidelity figures. series: [(system, [[values of each run]
+    for each label])]. Baseline runs are filled diamonds with a black edge, F2Load runs orange crosses."""
+    for k, (system, per) in enumerate(series):
+        first = True
+        for i, vals in enumerate(per):
+            vals = [v for v in vals if v is not None]
+            c = i + (k - 0.5) * 0.4
+            xs = [c + (j - (len(vals) - 1) / 2) * 0.06 for j in range(len(vals))]
+            m = (dict(marker='D', color=BASE_C, markeredgecolor='black', markeredgewidth=0.5, markersize=4)
+                 if system == 'Baseline' else dict(marker='x', color=F2_C, markersize=5, markeredgewidth=1.2))
+            ax.plot(xs, vals, linestyle='none', label=system if first else None, **m)
+            first = first and not vals
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels)
+    ax.set_xlim(-0.6, len(labels) - 0.4)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, loc='center')
+    if log:
+        ax.set_yscale('log')
+    else:
+        ax.set_ylim(bottom=0)
+
+
+SAVED = []   # figures written in this run, listed at the end
+
+
+def save(fig, name, title, legend=None):
+    """legend: (handles, labels, ncol) to replace the legend collected from the axes"""
     if fig is None:
         return
     fig.suptitle(title, y=0.99)
@@ -209,14 +243,18 @@ def save(fig, name, title):
         for hh, ll in zip(*ax.get_legend_handles_labels()):
             if ll not in l:
                 h.append(hh); l.append(ll)
+    ncol = min(len(l), 6)
+    if legend:
+        h, l, ncol = legend
     if h:
-        fig.legend(h, l, loc='upper center', ncol=min(len(l), 6), bbox_to_anchor=(0.5, 0.95), frameon=False)
+        fig.legend(h, l, loc='upper center', ncol=ncol, bbox_to_anchor=(0.5, 0.95), frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     out = R / 'figures'
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f'{name}.png', dpi=200)
     plt.close(fig)
     print(f'  -> {out / name}.png')
+    SAVED.append(f'{name}.png')
 
 
 def figure(ncols, nrows=1, w=3.2, h=2.6):
@@ -245,13 +283,13 @@ def fig02():
             ds, src = runs(f'baseline_{kv_}_{s}_r*')
             a[kv_, s] = mean([base_elapsed(d) / 3600 for d in ds])
             rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(a[kv_, s], 2), src])
-    table('Figure 2a: baseline loading time (hours); paper: 1 KB 1 TB 1 h, 8 TB 13.3 h; 91 B 1 TB 1.6 h, 8 TB 46.2 h',
+    table('Figure 2a',
           ['config', 'hours', 'source'], rows)
     b = {}
     for c in ('1kb_1tb', '1kb_1tb_lz4', '91b_1tb', '91b_1tb_lz4'):
         ds, src = runs(f'baseline_{c}_r*')
         b[c] = mean([base_elapsed(d) / 60 for d in ds])
-    table('Figure 2b: baseline loading time at 1 TB (minutes); paper: compression makes loading slower',
+    table('Figure 2b',
           ['config', 'minutes'], [[c, fmt(v)] for c, v in b.items()])
     stages = ['read_us', 'merge_us', 'sst_build_us', 'write_us', 'compress_us', 'decompress_us', 'other_us']
     c_ = {}
@@ -262,8 +300,8 @@ def fig02():
         t = read(ds[0] / 'compaction_breakdown_summary.tsv').splitlines()
         vals = {l.split('\t')[1]: float(l.split('\t')[3]) / 60 for l in t[1:] if l.startswith('all\t')}
         c_[c] = [vals.get(s, 0) for s in stages]
-    table('Figure 2c: cumulative compaction time by stage (minutes); paper: merge + SST build exceed I/O',
-          ['config'] + [s[:-3] for s in stages], [[c] + [fmt(x) for x in v] for c, v in c_.items()])
+    table('Figure 2c',
+          ['config'] + [s[:-3] + ' min' for s in stages], [[c] + [fmt(x) for x in v] for c, v in c_.items()])
     fig, ax = figure(3)
     if fig is None:
         return
@@ -278,8 +316,8 @@ def fig02():
     bottom = [0] * len(c_)
     for k, s in enumerate(stages):
         v = [c_[c][k] for c in c_]
-        ax[0][2].bar(range(len(c_)), v, bottom=bottom, label=s[:-3], edgecolor='black', linewidth=0.5,
-                     color=plt.cm.tab10(k))
+        ax[0][2].bar(range(len(c_)), v, bottom=bottom, label=s[:-3].replace('sst_build', 'SST build'),
+                     edgecolor='black', linewidth=0.5, color=STAGE_C[s[:-3].replace('sst_build', 'SST build')])
         bottom = [x + y for x, y in zip(bottom, v)]
     ax[0][2].set_xticks(range(len(c_))); ax[0][2].set_xticklabels([{'1kb_1tb': '1 KB', '1kb_1tb_lz4': '1 KB lz4', '91b_1tb': '91 B', '91b_1tb_lz4': '91 B lz4'}[c] for c in c_])
     ax[0][2].set_xlabel('Configuration (1 TB)'); ax[0][2].set_ylabel('Compaction time (min)')
@@ -300,7 +338,7 @@ def fig03():
                  cw=mean([r['compact_write_bytes'] / 1e9 for r in ya]))
         vals[name] = v
         rows.append([name, fmt(v['load']), fmt(v['size']), fmt(v['tput']), fmt(v['filt'], 2), fmt(v['pos'], 1), fmt(v['cw']), src])
-    table('Figure 3 (paper: load 58.4 / 16.3 / 10.1 min; filter checks ~3.4 / ~10K / 1; YCSB A compaction 812 / - / 440 GB)',
+    table('Figure 3',
           ['system', 'load min', 'DB GB', 'C Kops/s', 'C filters/lookup', 'C positive %', 'A compaction GB', 'source'], rows)
     fig, ax = figure(4)
     if fig is None:
@@ -329,7 +367,7 @@ def fig05():
         rs, src = base_ycsb(f'baseline_{c}_r*', 'workloadc')
         t.append(mean([r['ops_per_sec'] / 1e3 for r in rs])); f.append(mean([r['filter_probes_per_read'] for r in rs]))
         rows.append([lab, fmt(t[-1]), fmt(f[-1], 2), len(rs), src])
-    table('Figure 5: baseline YCSB C by configuration (paper: filter checks vary by up to 73%, throughput by up to 169%)',
+    table('Figure 5',
           ['config', 'Kops/s', 'filters/lookup', 'runs', 'source'], rows)
     fig, ax = figure(2)
     if fig is None:
@@ -354,7 +392,7 @@ def fig08():
             res[kv_, s] = (b, f, bw, fw)
             rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(b and b / 60), fmt(f and f / 60, 2), fmt(b / f if b and f else None),
                          fmt(bw, 0), fmt(fw, 0), fmt(100 * (1 - fw / bw) if bw and fw else None), src])
-    table('Figure 8 and §5.2 disk writes (paper: 1 KB 16.6-47.9x, 91 B 8 TB 24.3x; disk writes -95 to -97% with 1 KB)',
+    table('Figure 8',
           ['config', 'baseline min', 'F2Load min', 'speedup', 'baseline GB written', 'F2Load GB written', 'write reduction %',
            'baseline source'], rows)
     fig, ax = figure(2)
@@ -369,14 +407,13 @@ def fig08():
     save(fig, 'fig08', 'Figure 8: Dataset loading time by dataset and KV size')
 
 
-STAGES = ['sort', 'read', 'merge', 'SST build', 'write', 'PLR fit', 'register', 'split', 'commit', 'other']
 
 
 def fig09():
     ds, src = runs('baseline_profile_1kb_1tb_r*')
     fs, _ = runs('f2load_timing_1kb_1tb_r*')
     if not ds or not fs:
-        print('\n== Figure 9: missing runs (run_fig09.sh)'); return
+        print('\n== Figure 9 ==\n  missing runs (run_fig09.sh)'); return
     fl = {l.split('\t')[0]: float(l.split('\t')[4]) for l in read(ds[0] / 'flush_breakdown_summary.tsv').splitlines()[1:]}
     co = {l.split('\t')[1]: float(l.split('\t')[5]) for l in read(ds[0] / 'compaction_breakdown_summary.tsv').splitlines()[1:]
           if l.startswith('all\t')}
@@ -395,34 +432,45 @@ def fig09():
     flush = {'sort': fl['sort_us'], 'SST build': fl['sst_build_us'], 'write': fl['write_us'], 'other': fl['other_us'] + fl.get('compress_us', 0)}
     comp = {'read': co['read_us'], 'merge': co['merge_us'], 'SST build': co['sst_build_us'], 'write': co['write_us'],
             'other': co['other_us'] + co.get('compress_us', 0) + co.get('decompress_us', 0)}
-    table(f'Figure 9: per-operation time (ms); paper: flush 96.9 vs vSST registration 4.94, compaction 676.7 vs virtual 1.02 '
-          f'(baseline source: {src})', ['operation', 'stages', 'total ms'],
+    table('Figure 9', ['operation', 'stages (ms)', 'total ms'],
           [['baseline flush', ' '.join(f'{k}={v:.2f}' for k, v in flush.items()), fmt(sum(flush.values()), 2)],
            ['F2Load vSST registration', ' '.join(f'{k}={v:.3f}' for k, v in reg.items()), fmt(sum(reg.values()), 3)],
            ['baseline compaction', ' '.join(f'{k}={v:.1f}' for k, v in comp.items()), fmt(sum(comp.values()), 1)],
-           ['F2Load virtual compaction', ' '.join(f'{k}={v:.3f}' for k, v in vc.items()), fmt(sum(vc.values()), 3)]])
+           ['F2Load virtual compaction', ' '.join(f'{k}={v:.3f}' for k, v in vc.items()), fmt(sum(vc.values()), 3)]], src)
     fig, ax = figure(2)
     if fig is None:
         return
     for k, pairs in enumerate(((('Baseline', flush), ('F2Load', reg)), (('Baseline', comp), ('F2Load', vc)))):
+        # F2Load's bar is too small to see next to the baseline's, so it is also drawn in an inset
+        # with its own scale, as in the paper
+        inset = ax[0][k].inset_axes([0.68, 0.38, 0.2, 0.55])
         for i, (system, parts) in enumerate(pairs):
-            bottom = 0
-            for stage, v in parts.items():
-                ax[0][k].bar([i], [v], 0.6, bottom=bottom, color=plt.cm.tab10(STAGES.index(stage)), edgecolor='black',
-                             linewidth=0.5, hatch='////' if system == 'F2Load' else None, label=stage)
-                bottom += v
+            for a, x in ((ax[0][k], i),) + (((inset, 0),) if system == 'F2Load' else ()):
+                bottom = 0
+                for stage, v in parts.items():
+                    a.bar([x], [v], 0.6, bottom=bottom, color=STAGE_C[stage], edgecolor='black',
+                          linewidth=0.5, hatch='////' if system == 'F2Load' else None, label=stage if a is not inset else None)
+                    bottom += v
+        inset.set_xticks([]); inset.set_xlim(-0.6, 0.6); inset.set_ylim(bottom=0); inset.set_ylabel('ms')
         ax[0][k].set_ylim(bottom=0)
         ax[0][k].set_xticks([0, 1]); ax[0][k].set_xticklabels(['Flush', 'vSST registration'] if k == 0 else ['Compaction', 'Virtual compaction'])
         ax[0][k].set_xlabel('Operation'); ax[0][k].set_ylabel('Time per operation (ms)')
         ax[0][k].set_title('(a) Flush' if k == 0 else '(b) Compaction')
-    save(fig, 'fig09', 'Figure 9: Time breakdown of flush and compaction vs. F2Load')
+    # legend: the baseline's stages in the first row, F2Load's own (hatched) in the second
+    from matplotlib.patches import Patch
+    rows = [['sort', 'read', 'merge', 'SST build', 'write', 'other'], ['PLR fit', 'register', 'split', 'commit', None, None]]
+    patch = lambda st, f2: (Patch(facecolor=STAGE_C[st], edgecolor='black', linewidth=0.5, hatch='////' if f2 else None)
+                            if st else Patch(alpha=0))
+    h = [patch(rows[r][c], r == 1) for c in range(6) for r in range(2)]   # legend fills column by column
+    l = [rows[r][c] or '' for c in range(6) for r in range(2)]
+    save(fig, 'fig09', 'Figure 9: Time breakdown of flush and compaction vs. F2Load', legend=(h, l, 6))
 
 
 def fig10():
     ds, src = runs('baseline_1kb_1tb_r*')
     fs, _ = runs('f2load_1kb_1tb_r*')
     if not fs:
-        print('\n== Figure 10: missing runs (run_fig10_11.sh)'); return
+        print('\n== Figure 10 ==\n  missing runs (run_fig10_11.sh)'); return
     bl = [base_levels(d) for d in ds]; fl = [f2_levels(d) for d in fs]
     lv = sorted({k for l in bl + fl for k, v in l.items() if v[0]})
     rows = []
@@ -433,19 +481,17 @@ def fig10():
                      fmt(mean(bn), 0), fmt(mean(fn), 0)])
     tb = mean([sum(v[0] for v in l.values()) for l in bl]); tf = mean([sum(v[0] for v in l.values()) for l in fl])
     rows.append(['total SSTs', '', '', '', fmt(tb, 0), fmt(tf, 0)])
-    table(f'Figure 10: final LSM-tree (paper: per-level size within ~1%, SST count within 2%; baseline source: {src})',
-          ['level', 'baseline GB', 'F2Load GB', 'diff %', 'baseline SSTs', 'F2Load SSTs'], rows)
+    table('Figure 10',
+          ['level', 'baseline GB', 'F2Load GB', 'diff %', 'baseline SSTs', 'F2Load SSTs'], rows, src)
     fig, ax = figure(2)
     if fig is None:
         return
     labs = [f'L{k}' for k in lv]
     for j, (idx, yl, t) in enumerate(((1, 'Size (GB)', '(a) Level size'), (0, 'SST count', '(b) SST count'))):
         div = 1024 if idx == 1 else 1
-        series = []
-        for system, ls in (('Baseline', bl), ('F2Load', fl)):
-            per = [[l.get(k, (0, 0))[idx] / div for l in ls] for k in lv]
-            series.append((system, [mean(p) for p in per], [rng(p) for p in per]))
-        bars(ax[0][j], labs, series, yl, t)
+        series = [(system, [[l.get(k, (0, 0))[idx] / div for l in ls] for k in lv])
+                  for system, ls in (('Baseline', bl), ('F2Load', fl))]
+        dots(ax[0][j], labs, series, yl + ', log', t, log=True)
         ax[0][j].set_xlabel('Level')
     save(fig, 'fig10', 'Figure 10: Final LSM-tree states (1 TB, 1 KB pairs)')
 
@@ -461,7 +507,7 @@ METRICS = [('ops_per_sec', 1e3, 'Throughput (Kops/s)', '(a) Throughput'),
 def fig11():
     fs, _ = runs('f2load_1kb_1tb_r*')
     if not ycsb_all(fs, 'f2load', 'workloada'):
-        print('\n== Figure 11: missing runs (run_fig10_11.sh)'); return
+        print('\n== Figure 11 ==\n  missing runs (run_fig10_11.sh)'); return
     data = {}
     rows = []
     src = None
@@ -475,20 +521,17 @@ def fig11():
                      fmt(mean([r['filter_probes_per_read'] for r in b]), 3), fmt(mean([r['filter_probes_per_read'] for r in f]), 3),
                      fmt(mean([r['compact_write_bytes'] / 1e9 for r in b])), fmt(mean([r['compact_write_bytes'] / 1e9 for r in f])),
                      f'{len(b)}/{len(f)}'])
-    table(f'Figure 11 (paper: throughput within 1% except C up to 8%; filter checks within 3% and positive lookups within '
-          f'0.1 pp on A, B, D, F; baseline source: {src})',
+    table('Figure 11',
           ['workload', 'base Kops/s', 'F2 Kops/s', 'diff %', 'base pos %', 'F2 pos %', 'base filt', 'F2 filt',
-           'base comp GB', 'F2 comp GB', 'runs'], rows)
+           'base comp GB', 'F2 comp GB', 'runs'], rows, src)
     fig, ax = figure(2, 2, w=4.2)
     if fig is None:
         return
     for k, (key, div, yl, t) in enumerate(METRICS):
         a = ax[k // 2][k % 2]
-        series = []
-        for j, system in enumerate(('Baseline', 'F2Load')):
-            per = [[(r[key] or 0) / div for r in data[w][j]] for w in WL]
-            series.append((system, [mean(p) for p in per], [rng(p) for p in per]))
-        bars(a, WLAB, series, yl, t)
+        series = [(system, [[r[key] / div if r[key] is not None else None for r in data[w][j]] for w in WL])
+                  for j, system in enumerate(('Baseline', 'F2Load'))]
+        dots(a, WLAB, series, yl, t)
         a.set_xlabel('Workload')
     save(fig, 'fig11', 'Figure 11: Workload behavior on baseline and F2Load datasets')
 
@@ -496,13 +539,13 @@ def fig11():
 def fig12():
     es, _ = runs('f2load_exact_1kb_1tb_r*')
     if not es:
-        print('\n== Figure 12: missing runs (run_fig12.sh)'); return
+        print('\n== Figure 12 ==\n  missing runs (run_fig12.sh)'); return
     rows = []
     for d in es:
         t = read(d / 'keyset.txt')
         g = dict(re.findall(r'(\w+)[=:]\s*([\d.]+)', t))
         rows.append([d.name, g.get('recovered_pct', '-'), g.get('extra', '-'), fmt(f2_elapsed(d) / 60, 2)])
-    table('Figure 12 key sets (paper: 99.61% of the ingested keys recovered, none created)',
+    table('Figure 12, key sets',
           ['run', 'recovered %', 'extra keys', 'load min'], rows)
     data, rows = {}, []
     for w in ('workloadc', 'mixgraph'):
@@ -512,17 +555,15 @@ def fig12():
         bp = mean([r['positive_lookup_pct'] for r in b]); fp = mean([r['positive_lookup_pct'] for r in f])
         rows.append([w, fmt(bp, 2), fmt(fp, 2), fmt(fp - bp if bp is not None and fp is not None else None, 2),
                      fmt(mean([r['ops_per_sec'] / 1e3 for r in b])), fmt(mean([r['ops_per_sec'] / 1e3 for r in f])), src])
-    table('Figure 12 workloads (paper: positive lookups within 0.3 pp on YCSB C and 0.6 pp on MixGraph)',
+    table('Figure 12, workloads',
           ['workload', 'base pos %', 'F2 pos %', 'diff pp', 'base Kops/s', 'F2 Kops/s', 'baseline source'], rows)
     fig, ax = figure(2)
     if fig is None:
         return
     for k, (key, div, yl, t) in enumerate((METRICS[0], METRICS[1])):
-        series = []
-        for j, system in enumerate(('Baseline', 'F2Load')):
-            per = [[r[key] / div for r in data[w][j]] for w in data]
-            series.append((system, [mean(p) for p in per], [rng(p) for p in per]))
-        bars(ax[0][k], ['YCSB C', 'MixGraph'], series, yl, t)
+        series = [(system, [[r[key] / div for r in data[w][j]] for w in data])
+                  for j, system in enumerate(('Baseline', 'F2Load'))]
+        dots(ax[0][k], ['YCSB C', 'MixGraph'], series, yl, t)
         ax[0][k].set_xlabel('Workload')
     save(fig, 'fig12', 'Figure 12: Workload behavior with exact key preservation')
 
@@ -551,8 +592,8 @@ def fig13():
                      fmt(mean([r['positive_lookup_pct'] for r in fc]), 1), d(bta, fta), d(bcw, fcw),
                      f'{len(bc)}/{len(fc)}', src])
     if not rows:
-        print('\n== Figure 13: missing runs (run_fig13.sh)'); return
-    table('Figure 13 (paper: YCSB C throughput within 8%, YCSB A throughput within 6%, compaction writes within 5%)',
+        print('\n== Figure 13 ==\n  missing runs (run_fig13.sh)'); return
+    table('Figure 13',
           ['config', 'C tput diff %', 'C base pos %', 'C F2 pos %', 'A tput diff %', 'A comp diff %', 'runs', 'baseline source'], rows)
     fig, ax = figure(3, 2, w=4.6)
     if fig is None:
@@ -582,9 +623,8 @@ def memory():
                 g = peak_rss_gb(fs[0])
                 rows.append([lab, el, fmt(g, 2), fmt(100 * g * 1e9 / dataset_bytes(fs[0]), 3)])
     if not rows:
-        print('\n== Memory: missing runs (run_memory.sh)'); return
-    table('§5.5 peak memory (paper: 0.12% of the dataset with 1 KB pairs, 0.47% with 100 B pairs; '
-          'bitmaps add 0.02% and 0.27%)', ['pairs', 'exact keys', 'peak RSS GB', '% of dataset'], rows)
+        print('\n== Memory ==\n  missing runs (run_memory.sh)'); return
+    table('Memory (§5.5)', ['pairs', 'exact keys', 'peak RSS GB', '% of dataset'], rows)
 
 
 def fig14():
@@ -599,9 +639,8 @@ def fig14():
         ks.append(str(k)); tt.append(f2_elapsed(fs[0]) / 60); dev.append(100 * abs(gb / base_gb - 1))
         rows.append([k, fmt(tt[-1], 2), fmt(gb), fmt(dev[-1], 2)])
     if not rows:
-        print('\n== Figure 14: missing runs (run_fig14.sh)'); return
-    table(f'Figure 14 (paper: 512 -> 2048 samples lowers the DB size deviation from 3.2% to 0.3% and loads 4.7x slower; '
-          f'baseline DB {base_gb:.1f} GB, source: {src})', ['KMV samples', 'load min', 'DB GB', 'size deviation %'], rows)
+        print('\n== Figure 14 ==\n  missing runs (run_fig14.sh)'); return
+    table('Figure 14', ['KMV samples', 'load min', 'DB GB', 'size deviation %'], rows, src)
     fig, ax = figure(2)
     if fig is None:
         return
@@ -632,7 +671,11 @@ def main():
         try:
             FIGS[name]()
         except Exception as e:   # one figure's missing or partial runs should not stop the others
-            print(f'\n== {name}: could not be drawn ({type(e).__name__}: {e})')
+            print(f'\n== {name} ==\n  could not be drawn ({type(e).__name__}: {e})')
+    if SAVED:
+        print(f'\nFigures saved in {(R / "figures").resolve()}: {", ".join(SAVED)}')
+    else:
+        print('\nNo figure was drawn.')
     return 0
 
 

@@ -8,6 +8,8 @@
 # $DB_ROOT/ft_* and is deleted at the end (KEEP=1 keeps the DBs).
 # Optional: GIB (10), THREADS (min(nproc, 32)), YCSB_SECONDS (60). Run ./build.sh first.
 set -euo pipefail
+# RocksDB keeps every SST of a 1 TB DB open (over 10,000 files), more than the usual soft limit
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 
 REPO=$(cd "$(dirname "$0")" && pwd)
 export DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on an SSD}

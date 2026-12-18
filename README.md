@@ -107,9 +107,7 @@ script takes on the provided server.
 
 Each script runs in one of two ways. By default it runs only F2Load and takes the baseline results
 from our runs on the provided server in `fast27_ae/baseline_logs/`. With `BASELINE=run` it also loads
-and measures the baseline itself, which takes much longer. The 91 B 8 TB baseline of Figures 2 and 8 is the one
-exception. It would take over a day to load, so it is never loaded, and `plot.py` projects it from
-2 TB and 4 TB instead.
+and measures the baseline itself, which takes much longer.
 
 | Figure | Paper | Claims from the paper | Script | Time (default) | Time (`BASELINE=run`) |
 |---|---|---|---|---|---|
@@ -152,9 +150,8 @@ $ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
 $ fast27_ae/plot.py fig08
 ```
 
-The scripts never write into `DB_ROOT` itself. Each load gets its own directory under it, named
-after the run, and the DB is created inside that directory. Key traces that some figures need are
-also generated once and kept there. On the provided server, `/mnt/kvafa/vcomp/ae` looks like this.
+Each load creates its own DB in a separate directory under `DB_ROOT`. On the provided server,
+`/mnt/kvafa/vcomp/ae` looks like this.
 
 ```
 /mnt/kvafa/vcomp/ae/
@@ -165,33 +162,17 @@ also generated once and kept there. On the provided server, `/mnt/kvafa/vcomp/ae
 ```
 
 `plot.py` prints the numbers behind each figure as a table and writes the figure to
-`fast27_ae/results/figures/`. It takes the baseline from your `BASELINE=run` runs when they exist and
-from `fast27_ae/baseline_logs/` otherwise, and says which one it used. Without arguments it draws
-every figure whose runs exist.
-
-Each script's header lists its options. The common ones are these.
-- `BASELINE=run` loads and measures the baseline too.
-- `REPS` sets the number of repetitions where the paper repeats a measurement.
-- `SCALE_PCT=1` shrinks every dataset to 1%, for a quick trial of a script.
-- `KEEP=1` keeps the F2Load DBs too.
+`fast27_ae/results/figures/`. For the baseline, it uses the results we measured ourselves and provide
+in `fast27_ae/baseline_logs/`. If you ran a script with `BASELINE=run` and its logs exist, it uses
+the results of that run instead.
 
 F2Load DBs are deleted right after they are measured, to leave space for the experiments that follow.
 This costs little, because F2Load loads a DB again in seconds to minutes. With
 `BASELINE=run`, the baseline DBs stay in `DB_ROOT`, and later scripts that need the same run use them
 instead of loading again. All of them together take about 30 TB, so delete them when you are done.
 
-A script that stops can be rerun. Finished loads and YCSB runs are skipped. Logs go to
-`fast27_ae/results/<run>`, and YCSB results to `fast27_ae/results/ycsb/<run>`.
-
-Each run is named after its loader, pair size, dataset size, any other setting and repetition, for
-example `baseline_1kb_1tb_r1` (the baseline, 1 KB pairs, 1 TB, first repetition) or
-`f2load_exact_1kb_1tb_uniq25_r1` (F2Load with exact key preservation, 25% key uniqueness). Scripts that need the same load use the same run, and its results are kept together.
-`fast27_ae/baseline_logs/` uses the same names.
-
 All loads use the configuration in §5.1 of the paper: no compression, 64 MiB write buffers and SSTs,
-leveled compaction with a 256 MiB L1 and ×10 per level, direct I/O and 32 background jobs.
-- **Baseline** (`fast27_ae/load_baseline.sh`) runs `fillrandom`, then flushes and waits until no compaction is pending.
-- **F2Load** (`fast27_ae/load_f2load.sh`) runs `fillvirtual`, which builds the tree and writes it as SSTs.
+leveled compaction with a 256 MiB L1 and ×10 per level, and direct I/O.
 
 YCSB and MixGraph (`fast27_ae/run_ycsb.py`) run for 300 seconds with 32 client threads and a block
 cache of 50 GiB per TB of data, on a hard-linked copy of the DB.
@@ -205,6 +186,8 @@ for the key set check of Figure 12, which comes from one run of its script. Your
 #### Figure 8
 
 F2Load loads much faster than the baseline at every dataset size and writes far less to disk.
+The 91 B 8 TB baseline would take over a day to load, so it is never loaded, and `plot.py` projects
+it from 2 TB and 4 TB instead (`projected` in the table).
 
 ```bash
 $ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
@@ -370,6 +353,7 @@ scripts work the same way as those above.
   - `functional_test.sh` deletes the DBs it created when it finishes; set `KEEP=1` to keep them.
   - `run_fig*.sh` and `run_memory.sh` delete each F2Load DB after measuring it (`KEEP=1` keeps them) and never delete a baseline DB.
   - Nothing is ever formatted or trimmed.
+- **Run names.** Each run is named after its loader, pair size, dataset size, any other setting and repetition, for example `baseline_1kb_1tb_r1` (the baseline, 1 KB pairs, 1 TB, first repetition) or `f2load_exact_1kb_1tb_uniq25_r1` (F2Load with exact key preservation, 25% key uniqueness). Scripts that need the same load use the same run, and its results are kept together. `fast27_ae/baseline_logs/` uses the same names.
 
 ## Using F2Load
 

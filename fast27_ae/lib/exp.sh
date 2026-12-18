@@ -5,6 +5,8 @@
 # cell writes to $OUT/ycsb/<id>/<db>__<workload>. Finished loads and
 # cells are skipped, so a script can be rerun after an interruption.
 set -euo pipefail
+# RocksDB keeps every SST of a 1 TB DB open (over 10,000 files), more than the usual soft limit
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on the SSD under test}
 OUT=${OUT_ROOT:-$REPO/fast27_ae/results}
 BASELINE=${BASELINE:-logs}
@@ -20,7 +22,7 @@ log() { [ -t 1 ] && printf '\r\033[K'; echo "[$(date '+%F %T')] $*"; }
 STEP=0 STEPS=0 MON=
 steps() { STEPS=$1; }
 step() { STEP=$((STEP + 1)); log "== step $STEP of $STEPS: $*"; }
-trap '[ -n "$MON" ] && kill "$MON" 2>/dev/null; true' EXIT
+trap '[ -n "$MON" ] && kill "$MON" 2>/dev/null; [ -t 2 ] && printf "\r\033[K" >&2; true' EXIT
 
 # status KIND ID ARG...: "PERCENT TEXT" on what a running load or YCSB run has done so far
 # (PERCENT is - when it cannot be known)
@@ -148,8 +150,11 @@ load() {
     log "[$id] load done earlier"; return
   fi
   if [ -e "$DB_ROOT/$id" ]; then
-    echo "[$id] $DB_ROOT/$id is left from an unfinished load; remove it and $OUT/$id, then rerun" >&2
-    exit 1
+    # an unfinished F2Load DB is cheap to rebuild; an unfinished baseline DB is left to the user
+    case $id in
+      f2load_*) log "[$id] removing the DB left from an unfinished load"; rm -rf "${DB_ROOT:?}/$id" ;;
+      *) echo "[$id] $DB_ROOT/$id is left from an unfinished load; remove it and $OUT/$id, then rerun" >&2; exit 1 ;;
+    esac
   fi
   # an unfinished load starts over; a finished one loaded again keeps its other results (e.g. keyset.txt)
   done_load "$id" || rm -rf "${OUT:?}/$id"
@@ -162,7 +167,7 @@ load() {
     case $a in GIB=*) gib=${a#*=} ;; KEY_SIZE=*) k=${a#*=} ;; VALUE_SIZE=*) v=${a#*=} ;; MODE=trace) gib=0 ;; esac
   done
   monitor "$loader" "$id" $(( gib * 1073741824 / (k + v) ))
-  env "$@" OUT_ROOT="$OUT" DB_ROOT="$DB_ROOT" RUN_ID="$id" "$REPO/fast27_ae/load_$loader.sh"
+  env "$@" OUT_ROOT="$OUT" DB_ROOT="$DB_ROOT" RUN_ID="$id" "$REPO/fast27_ae/load_$loader.sh" || true
   unmonitor
   done_load "$id" || { echo "[$id] load failed; see $OUT/$id" >&2; exit 1; }
 }

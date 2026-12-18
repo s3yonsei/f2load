@@ -20,6 +20,8 @@
 #            F2, CLEAN             F2Load and stock db_bench (default: the builds from build.sh)
 #            OUT_ROOT              where logs go (default fast27_ae/results); this run writes $OUT_ROOT/$RUN_ID
 set -euo pipefail
+# RocksDB keeps every SST of a 1 TB DB open (over 10,000 files), more than the usual soft limit
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 DB_ROOT=${DB_ROOT:?set DB_ROOT to a directory on the device under test}

@@ -9,7 +9,7 @@ loaded DB is never modified; the copy is removed when the cell finishes. Results
 <out-root>/<run-id>/<db>__<workload>/result.json; cells that already have one are skipped.
 Both loaders' DBs must be read with the same binary (the YCSB build from build.sh).
 """
-import argparse, datetime, hashlib, json, os, re, shutil, subprocess, sys, time
+import argparse, datetime, hashlib, json, os, re, resource, shutil, subprocess, sys, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -189,6 +189,9 @@ def run_cell(src, staging, out, workload, duration, cache, num, key, value, dist
 
 
 def main():
+    # RocksDB keeps every SST of a 1 TB DB open (over 10,000 files), more than the usual soft limit
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (hard, hard))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--run-id', required=True)
     p.add_argument('--db-root', required=True, help='directory holding the loaded DBs')

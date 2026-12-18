@@ -3,7 +3,7 @@
 # key preservation off and on. Only F2Load is measured. The loads are the same runs as those of
 # run_fig08.sh and run_fig12.sh, so finished ones are not repeated.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_memory.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_memory.sh
 #
 # About 20 minutes; needs about 1.1 TB free.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

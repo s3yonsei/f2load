@@ -3,7 +3,7 @@
 # reports the loading time and how far the final DB size is from the baseline's. The baseline DB size
 # comes from fast27_ae/baseline_logs, or from the BASELINE=run loads of run_fig10_11.sh.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig14.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig14.sh
 #
 # About 40 minutes; needs about 1.1 TB free.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

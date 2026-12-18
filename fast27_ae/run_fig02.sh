@@ -3,7 +3,7 @@
 # compression, (c) compaction time by stage. Only the baseline is measured, so by default the figure
 # is drawn from fast27_ae/baseline_logs and nothing runs.
 #
-#   BASELINE=run DB_ROOT=/path/on/the/ssd fast27_ae/run_fig02.sh
+#   BASELINE=run DB_ROOT=/mnt/fast-ae fast27_ae/run_fig02.sh
 #
 # BASELINE=run loads the baseline at 500 GB to 8 TB with 1 KB and 91 B pairs (shared with
 # run_fig08.sh), at 1 TB with lz4, and four 1 TB loads with the stage timers for (c). The 91 B 8 TB

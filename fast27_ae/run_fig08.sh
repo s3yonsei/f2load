@@ -5,7 +5,7 @@
 # same loads as run_fig02.sh) and keeps its DBs. The 91 B 8 TB baseline would take over a day, so it
 # is never loaded and plot.py projects it from 2 TB and 4 TB.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig08.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig08.sh
 #
 # About 3 hours and 7 TB free (BASELINE=run about 2 days). SIZES ("500gb 1tb 2tb 4tb 8tb") and KV
 # ("1kb 91b") narrow it down.

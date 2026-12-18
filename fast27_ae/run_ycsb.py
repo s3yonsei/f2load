@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run YCSB workloads A-F and MixGraph (letter m) on loaded DBs and record throughput, latency and RocksDB counters.
 
-  fast27_ae/run_ycsb.py --run-id ycsb_100gb --db-root /path/on/the/ssd \
+  fast27_ae/run_ycsb.py --run-id ycsb_100gb --db-root /mnt/fast-ae \
       --dbs baseline_100gb/baseline:100,f2load_100gb/f2load:100 --workloads ac --duration 300 --cache-gib 5
 
 Each (DB, workload) cell runs on a staged copy (SSTs hard-linked, see lib/dbutil.stage_db), so the

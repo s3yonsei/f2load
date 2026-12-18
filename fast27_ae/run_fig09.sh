@@ -4,7 +4,7 @@
 # timers on. The baseline's stage times come from fast27_ae/baseline_logs; BASELINE=run loads it with
 # the stage-timer build (build/rocksdb-10.10.1-profile, shared with run_fig02.sh).
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig09.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig09.sh
 #
 # About 5 minutes (BASELINE=run about 1.2 hours); needs about 1.1 TB free.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

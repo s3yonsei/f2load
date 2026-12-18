@@ -3,7 +3,7 @@
 # size multiplier of 4, 25% key uniqueness, and the 1 TB reference). Only the baseline is measured,
 # so by default the figure is drawn from fast27_ae/baseline_logs and nothing runs.
 #
-#   BASELINE=run DB_ROOT=/path/on/the/ssd fast27_ae/run_fig05.sh
+#   BASELINE=run DB_ROOT=/mnt/fast-ae fast27_ae/run_fig05.sh
 #
 # BASELINE=run takes about 12 hours and needs about 4.5 TB free.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

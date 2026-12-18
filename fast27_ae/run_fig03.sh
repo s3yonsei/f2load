@@ -4,7 +4,7 @@
 # (300 s) and YCSB A with 100 GiB of updates followed by a compaction drain. The baseline is the 1 TB
 # reference of Figures 10 and 11: fast27_ae/baseline_logs, or the BASELINE=run runs of run_fig10_11.sh.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig03.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig03.sh
 #
 # About 3 hours; needs about 1.2 TB free.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

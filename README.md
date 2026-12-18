@@ -68,7 +68,7 @@ $ ./build.sh          # about 3 minutes
 ### 3. Functional test
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae ./functional_test.sh      # about 3 minutes
+$ DB_ROOT=/mnt/fast-ae ./functional_test.sh      # about 3 minutes
 ```
 
 `functional_test.sh` does the following:
@@ -144,19 +144,19 @@ machine, run each script with `BASELINE=run`.
 ### 2. Running an experiment
 
 Every script takes `DB_ROOT`, a directory on the SSD under test. On the provided server it is
-`/mnt/kvafa/vcomp/ae`, on the SSD array. On another machine, use a directory on your own SSD instead. Run the
+`/mnt/fast-ae`, on the SSD array. On another machine, use a directory on your own SSD instead. Run the
 script, then draw the figure with `fast27_ae/plot.py`.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig08.sh
 $ fast27_ae/plot.py fig08
 ```
 
 Each load creates its own DB in a separate directory under `DB_ROOT`. On the provided server,
-`/mnt/kvafa/vcomp/ae` looks like this.
+`/mnt/fast-ae` looks like this.
 
 ```
-/mnt/kvafa/vcomp/ae/
+/mnt/fast-ae/
 ├── f2load_1kb_1tb_r1/f2load          F2Load DB (deleted once measured)
 ├── baseline_1kb_1tb_r1/baseline      baseline DB (only with BASELINE=run, kept)
 ├── f2load_1kb_1tb_r1_staging/        hard-linked copy of a DB while YCSB runs on it (removed afterwards)
@@ -192,7 +192,7 @@ The 91 B 8 TB baseline would take over a day to load, so it is never loaded, and
 it from 2 TB and 4 TB instead (`projected` in the table).
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig08.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig08.sh
 $ fast27_ae/plot.py fig08
 ```
 
@@ -218,7 +218,7 @@ $ fast27_ae/plot.py fig08
 F2Load's vSST registration and virtual compaction take a small fraction of the time of a flush and a compaction.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig09.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig09.sh
 $ fast27_ae/plot.py fig09
 ```
 
@@ -239,7 +239,7 @@ $ fast27_ae/plot.py fig09
 F2Load builds nearly the same LSM-tree as the baseline, and workloads behave the same on both.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig10_11.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig10_11.sh
 $ fast27_ae/plot.py fig10 fig11
 ```
 
@@ -274,7 +274,7 @@ $ fast27_ae/plot.py fig10 fig11
 With exact key preservation, the DB holds almost exactly the inserted keys, and positive lookups match the baseline.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig12.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig12.sh
 $ fast27_ae/plot.py fig12
 ```
 
@@ -296,7 +296,7 @@ $ fast27_ae/plot.py fig12
 F2Load follows the baseline across different loading configurations.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_fig13.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_fig13.sh
 $ fast27_ae/plot.py fig13
 ```
 
@@ -324,7 +324,7 @@ $ fast27_ae/plot.py fig13
 F2Load needs only a small fraction of the dataset size in memory.
 
 ```bash
-$ DB_ROOT=/mnt/kvafa/vcomp/ae fast27_ae/run_memory.sh
+$ DB_ROOT=/mnt/fast-ae fast27_ae/run_memory.sh
 $ fast27_ae/plot.py memory
 ```
 
@@ -365,7 +365,7 @@ benchmark of `./db_bench`, so you load a dataset the way you would with `fillran
 
 ```bash
 $ ./db_bench --benchmarks=fillvirtual,stats,levelstats --use_virtual_compaction=true \
-    --db=/mnt/kvafa/vcomp/ae/mydb --num=4194304 --key_size=24 --value_size=1000 --compression_type=none
+    --db=/mnt/fast-ae/mydb --num=4194304 --key_size=24 --value_size=1000 --compression_type=none
 ```
 
 This loads 4 GiB of 1 KB key-value pairs in about a second on the provided server. F2Load reads the
@@ -379,7 +379,7 @@ stock `db_bench` runs a workload on it with `--use_existing_db=true`.
 
 ```bash
 $ build/rocksdb-10.10.1/db_bench --benchmarks=readrandom --use_existing_db=true --reads=100000 \
-    --db=/mnt/kvafa/vcomp/ae/mydb --num=4194304 --key_size=24 --value_size=1000
+    --db=/mnt/fast-ae/mydb --num=4194304 --key_size=24 --value_size=1000
 ```
 
 | Option | Default | What it does |

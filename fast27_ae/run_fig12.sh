@@ -4,7 +4,7 @@
 # YCSB C and MixGraph run for 300 s. The baseline comes from fast27_ae/baseline_logs, or from the
 # BASELINE=run loads of run_fig10_11.sh.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig12.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig12.sh
 #
 # One repetition takes about 15 minutes and needs about 1.1 TB free. REPS (5) sets the number of loads.
 REPO=$(cd "$(dirname "$0")/.." && pwd)

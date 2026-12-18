@@ -2,7 +2,7 @@
 # Baseline load: stock RocksDB 10.10.1 db_bench fillrandom, then flush and wait until no compaction is pending.
 # MODE picks one of the loading alternatives of §3.1 instead, and TRACE replays a key trace.
 #
-#   DB_ROOT=/path/on/the/ssd RUN_ID=baseline_100gb GIB=100 fast27_ae/load_baseline.sh
+#   DB_ROOT=/mnt/fast-ae RUN_ID=baseline_100gb GIB=100 fast27_ae/load_baseline.sh
 #
 # Required:  DB_ROOT     directory on the device under test; the DB goes to $DB_ROOT/$RUN_ID/baseline
 #            RUN_ID      name of this run

@@ -5,7 +5,7 @@
 #   phase2  stock RocksDB 10.10.1 reopens the DB and waits until no compaction is pending
 # The loading time is phase1; phase2 is recorded separately.
 #
-#   DB_ROOT=/path/on/the/ssd RUN_ID=f2load_100gb GIB=100 fast27_ae/load_f2load.sh
+#   DB_ROOT=/mnt/fast-ae RUN_ID=f2load_100gb GIB=100 fast27_ae/load_f2load.sh
 #
 # Required:  DB_ROOT     directory on the device under test
 #            RUN_ID      name of this run

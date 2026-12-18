@@ -6,7 +6,7 @@
 # BASELINE=run loads and measures it the same way. The 1 TB reference (1kb_1tb) is measured too,
 # and shares its run with run_fig12.sh.
 #
-#   DB_ROOT=/path/on/the/ssd fast27_ae/run_fig13.sh
+#   DB_ROOT=/mnt/fast-ae fast27_ae/run_fig13.sh
 #
 # One repetition of every configuration takes about 4 hours (BASELINE=run about 30 hours) and needs
 # about 7 TB free. REPS (1; the paper uses 5) and CFGS narrow it down.

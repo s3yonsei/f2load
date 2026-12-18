@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Builds the three db_bench binaries the experiments use (all RocksDB 10.10.1, release mode) and the
-# C4 key-set checker build/f2load_keyset_check:
+# Builds the db_bench binaries the experiments use (all RocksDB 10.10.1, release mode) and three
+# small tools:
 #   ./db_bench                              F2Load (this repository)
 #   build/rocksdb-10.10.1/db_bench          stock RocksDB 10.10.1: baseline loads and F2Load's settle phase
 #   build/rocksdb-10.10.1-ycsb/db_bench     stock RocksDB 10.10.1 with YCSB A-F added to db_bench only
 #                                           (fast27_ae/patches/rocksdb-10.10.1-ycsb.patch; library unmodified): all read runs
+#   build/rocksdb-10.10.1-profile/db_bench  stock RocksDB 10.10.1 with per-stage flush/compaction timers
+#                                           (fast27_ae/patches/rocksdb-10.10.1-profile.patch): Figures 2c and 9
+#   build/f2load_keyset_check               compares a DB's key set with the keys fillrandom ingests (Figure 12)
+#   build/fillseq_trace                     fillrandom's key set in sorted order, for the fillseq load (Figure 3)
+#   build/generate_load_trace_fast          key traces with a chosen key uniqueness (Figures 5 and 13)
 #
 #   ./build.sh            JOBS (nproc) sets make's parallelism; FORCE=1 rebuilds existing binaries
 # Needs GCC/G++ 11 or newer (C++20), make, patch, and git or network access to github.com.
@@ -60,7 +65,14 @@ if [ ! -f "$B/rocksdb-10.10.1-ycsb/tools/ycsb_generators.h" ]; then
 fi
 build "$B/rocksdb-10.10.1-ycsb" "RocksDB 10.10.1 + YCSB" "$B/rocksdb-10.10.1-ycsb.log"
 
-# Key-set checker for C4, linked against the stock library.
+if [ ! -f "$B/rocksdb-10.10.1-profile/monitoring/vcomp_compaction_profiler.h" ]; then
+  rm -rf "$B/rocksdb-10.10.1-profile"
+  fetch_stock "$B/rocksdb-10.10.1-profile"
+  patch -s -d "$B/rocksdb-10.10.1-profile" -p1 < "$REPO/fast27_ae/patches/rocksdb-10.10.1-profile.patch"
+fi
+build "$B/rocksdb-10.10.1-profile" "RocksDB 10.10.1 + stage timers" "$B/rocksdb-10.10.1-profile.log"
+
+# Key-set checker for Figure 12, linked against the stock library.
 if [ ! -x "$B/f2load_keyset_check" ] || [ "${FORCE:-0}" = 1 ]; then
   echo "[build] f2load_keyset_check (log: $B/keyset_check.log)"
   {
@@ -70,5 +82,13 @@ if [ ! -x "$B/f2load_keyset_check" ] || [ "${FORCE:-0}" = 1 ]; then
         -o "$B/f2load_keyset_check"
   } > "$B/keyset_check.log" 2>&1 || { tail -20 "$B/keyset_check.log"; echo "[build] f2load_keyset_check failed" >&2; exit 1; }
 fi
+
+# Trace tools, no RocksDB dependency.
+for t in fillseq_trace generate_load_trace_fast; do
+  if [ ! -x "$B/$t" ] || [ "${FORCE:-0}" = 1 ]; then
+    echo "[build] $t"
+    "$CXX" -std=c++17 -O3 "$REPO/tools/$t.cc" -o "$B/$t" -lpthread
+  fi
+done
 
 echo "[build] done"

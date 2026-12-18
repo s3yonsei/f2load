@@ -1,0 +1,1273 @@
+diff --git a/db/compaction/compaction_job.cc b/db/compaction/compaction_job.cc
+index 3d51f8fd5..5fa02c0cc 100644
+--- a/db/compaction/compaction_job.cc
++++ b/db/compaction/compaction_job.cc
+@@ -41,6 +41,7 @@
+ #include "logging/logging.h"
+ #include "monitoring/iostats_context_imp.h"
+ #include "monitoring/thread_status_util.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "options/configurable_helper.h"
+ #include "options/options_helper.h"
+ #include "port/port.h"
+@@ -57,6 +58,7 @@
+ #include "table/table_builder.h"
+ #include "table/unique_id_impl.h"
+ #include "test_util/sync_point.h"
++#include "util/defer.h"
+ #include "util/stop_watch.h"
+ 
+ namespace ROCKSDB_NAMESPACE {
+@@ -206,6 +208,102 @@ CompactionJob::~CompactionJob() {
+   ThreadStatusUtil::ResetThreadStatus();
+ }
+ 
++void CompactionJob::AddCompactionBreakdownMicros(
++    std::atomic<uint64_t>& counter, uint64_t start_micros) {
++  const uint64_t now_micros = db_options_.clock->NowMicros();
++  counter.fetch_add(now_micros >= start_micros ? now_micros - start_micros : 0,
++                    std::memory_order_relaxed);
++}
++
++void CompactionJob::AddCompactionBreakdownNanos(
++    std::atomic<uint64_t>& counter, uint64_t nanos) {
++  if (nanos > 0) {
++    counter.fetch_add(nanos, std::memory_order_relaxed);
++  }
++}
++
++void CompactionJob::LogCompactionBreakdown(const Status& status) const {
++  if (compact_ == nullptr || compact_->compaction == nullptr) {
++    return;
++  }
++
++  const auto load = [](const std::atomic<uint64_t>& counter) {
++    return counter.load(std::memory_order_relaxed);
++  };
++  const auto& b = compaction_breakdown_stats_;
++  const auto* c = compact_->compaction;
++  size_t num_input_files = 0;
++  for (int input_level = 0; input_level < static_cast<int>(c->num_input_levels());
++       ++input_level) {
++    num_input_files += c->input_levels(input_level)->num_files;
++  }
++  const auto& stats = internal_stats_.output_level_stats;
++  const uint64_t total_tracked_micros =
++      load(b.prepare_micros) + load(b.init_micros) +
++      load(b.run_subcompactions_micros) + load(b.collect_errors_micros) +
++      load(b.sync_dirs_micros) + load(b.verify_output_micros) +
++      load(b.set_props_micros) + load(b.aggregate_stats_micros) +
++      load(b.input_stats_micros) + load(b.record_verify_micros) +
++      load(b.finalize_run_micros) + load(b.install_total_micros);
++  const uint64_t read_micros = load(b.read_nanos) / 1000;
++  const uint64_t write_micros = load(b.write_nanos) / 1000;
++  const uint64_t merge_micros = load(b.merge_nanos) / 1000;
++  const uint64_t compress_micros = load(b.compress_nanos) / 1000;
++  const uint64_t decompress_micros = load(b.decompress_nanos) / 1000;
++  const uint64_t sst_build_micros = load(b.sst_build_nanos) / 1000;
++  const uint64_t categorized_micros =
++      read_micros + write_micros + merge_micros + compress_micros +
++      decompress_micros + sst_build_micros;
++  const uint64_t other_micros =
++      total_tracked_micros > categorized_micros
++          ? total_tracked_micros - categorized_micros
++          : 0;
++
++  ROCKS_LOG_INFO(
++      db_options_.info_log,
++      "VCOMP_PERF_COMPACTION_BREAKDOWN job=%u cf=%s start_level=%d "
++      "output_level=%d reason=%s input_files=%zu output_files=%d "
++      "input_bytes=%" PRIu64 " output_bytes=%" PRIu64
++      " status=%s total_tracked_us=%" PRIu64 " prepare_us=%" PRIu64
++      " init_us=%" PRIu64 " run_subcompactions_us=%" PRIu64
++      " subcompaction_setup_us=%" PRIu64 " process_kv_us=%" PRIu64
++      " open_output_us=%" PRIu64 " finish_output_us=%" PRIu64
++      " finalize_subcompaction_us=%" PRIu64 " collect_errors_us=%" PRIu64
++      " sync_dirs_us=%" PRIu64 " verify_output_us=%" PRIu64
++      " set_props_us=%" PRIu64 " aggregate_stats_us=%" PRIu64
++      " input_stats_us=%" PRIu64 " record_verify_us=%" PRIu64
++      " finalize_run_us=%" PRIu64 " install_stats_us=%" PRIu64
++      " install_edit_us=%" PRIu64 " log_and_apply_us=%" PRIu64
++      " install_total_us=%" PRIu64 " compaction_run_us=%" PRIu64
++      " compaction_cpu_us=%" PRIu64 " bytes_read_non_output=%" PRIu64
++      " bytes_read_output=%" PRIu64 " bytes_written=%" PRIu64
++      " read_us=%" PRIu64 " write_us=%" PRIu64 " merge_us=%" PRIu64
++      " compress_us=%" PRIu64 " decompress_us=%" PRIu64
++      " sst_build_us=%" PRIu64
++      " other_us=%" PRIu64
++      " compression=%s",
++      job_id_, c->column_family_data()->GetName().c_str(), c->start_level(),
++      c->output_level(), GetCompactionReasonString(c->compaction_reason()),
++      num_input_files, stats.num_output_files, c->CalculateTotalInputSize(),
++      internal_stats_.TotalBytesWritten(), status.ok() ? "ok" : "error",
++      total_tracked_micros, load(b.prepare_micros), load(b.init_micros),
++      load(b.run_subcompactions_micros), load(b.subcompaction_setup_micros),
++      load(b.process_kv_micros), load(b.open_output_micros),
++      load(b.finish_output_micros), load(b.finalize_subcompaction_micros),
++      load(b.collect_errors_micros), load(b.sync_dirs_micros),
++      load(b.verify_output_micros), load(b.set_props_micros),
++      load(b.aggregate_stats_micros), load(b.input_stats_micros),
++      load(b.record_verify_micros), load(b.finalize_run_micros),
++      load(b.install_stats_micros), load(b.install_edit_micros),
++      load(b.log_and_apply_micros), load(b.install_total_micros), stats.micros,
++      stats.cpu_micros, stats.bytes_read_non_output_levels,
++      stats.bytes_read_output_level, stats.bytes_written, read_micros,
++      write_micros, merge_micros, compress_micros, decompress_micros,
++      sst_build_micros, other_micros,
++      CompressionTypeToString(c->output_compression()).c_str());
++  LogFlush(db_options_.info_log);
++}
++
+ void CompactionJob::ReportStartedCompaction(Compaction* compaction) {
+   ThreadStatusUtil::SetThreadOperationProperty(ThreadStatus::COMPACTION_JOB_ID,
+                                                job_id_);
+@@ -258,6 +356,7 @@ void CompactionJob::Prepare(
+         known_single_subcompact,
+     const CompactionProgress& compaction_progress,
+     log::Writer* compaction_progress_writer) {
++  const uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   db_mutex_->AssertHeld();
+   AutoThreadOperationStageUpdater stage_updater(
+       ThreadStatus::STAGE_COMPACTION_PREPARE);
+@@ -406,6 +505,8 @@ void CompactionJob::Prepare(
+                                    c->GetKeepInLastLevelThroughSeqno());
+ 
+   options_file_number_ = versions_->options_file_number();
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.prepare_micros,
++                               breakdown_start_micros);
+ }
+ 
+ void CompactionJob::MaybeAssignCompactionProgressAndWriter(
+@@ -992,48 +1093,81 @@ void CompactionJob::FinalizeCompactionRun(
+ }
+ 
+ Status CompactionJob::Run() {
++  uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   InitializeCompactionRun();
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.init_micros,
++                               breakdown_start_micros);
+ 
+   const uint64_t start_micros = db_options_.clock->NowMicros();
+ 
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   RunSubcompactions();
++  AddCompactionBreakdownMicros(
++      compaction_breakdown_stats_.run_subcompactions_micros,
++      breakdown_start_micros);
+ 
+   UpdateTimingStats(start_micros);
+ 
+   TEST_SYNC_POINT("CompactionJob::Run:BeforeVerify");
+ 
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   Status status = CollectSubcompactionErrors();
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.collect_errors_micros,
++                               breakdown_start_micros);
+ 
+   if (status.ok()) {
++    breakdown_start_micros = db_options_.clock->NowMicros();
+     status = SyncOutputDirectories();
++    AddCompactionBreakdownMicros(compaction_breakdown_stats_.sync_dirs_micros,
++                                 breakdown_start_micros);
+   }
+ 
+   if (status.ok()) {
++    breakdown_start_micros = db_options_.clock->NowMicros();
+     status = VerifyOutputFiles();
++    AddCompactionBreakdownMicros(compaction_breakdown_stats_.verify_output_micros,
++                                 breakdown_start_micros);
+   }
+ 
+   if (status.ok()) {
++    breakdown_start_micros = db_options_.clock->NowMicros();
+     SetOutputTableProperties();
++    AddCompactionBreakdownMicros(compaction_breakdown_stats_.set_props_micros,
++                                 breakdown_start_micros);
+   }
+ 
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   AggregateSubcompactionOutputAndJobStats();
++  AddCompactionBreakdownMicros(
++      compaction_breakdown_stats_.aggregate_stats_micros,
++      breakdown_start_micros);
+ 
+   uint64_t num_input_range_del = 0;
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   bool stats_built_from_input_table_prop =
+       UpdateInternalStatsFromInputFiles(&num_input_range_del);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.input_stats_micros,
++                               breakdown_start_micros);
+ 
+   if (status.ok()) {
++    breakdown_start_micros = db_options_.clock->NowMicros();
+     status = VerifyCompactionRecordCounts(stats_built_from_input_table_prop,
+                                           num_input_range_del);
++    AddCompactionBreakdownMicros(compaction_breakdown_stats_.record_verify_micros,
++                                 breakdown_start_micros);
+   }
+ 
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   FinalizeCompactionRun(status, stats_built_from_input_table_prop,
+                         num_input_range_del);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.finalize_run_micros,
++                               breakdown_start_micros);
+ 
+   return status;
+ }
+ 
+ Status CompactionJob::Install(bool* compaction_released) {
++  const uint64_t install_total_start_micros = db_options_.clock->NowMicros();
+   assert(compact_);
+ 
+   AutoThreadOperationStageUpdater stage_updater(
+@@ -1045,8 +1179,11 @@ Status CompactionJob::Install(bool* compaction_released) {
+   assert(cfd);
+ 
+   int output_level = compact_->compaction->output_level();
++  uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   cfd->internal_stats()->AddCompactionStats(output_level, thread_pri_,
+                                             internal_stats_);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.install_stats_micros,
++                               breakdown_start_micros);
+ 
+   if (status.ok()) {
+     status = InstallCompactionResults(compaction_released);
+@@ -1198,6 +1335,10 @@ Status CompactionJob::Install(bool* compaction_released) {
+            << pl_stats.bytes_written_blob;
+   }
+ 
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.install_total_micros,
++                               install_total_start_micros);
++  LogCompactionBreakdown(status);
++
+   CleanupCompaction();
+   return status;
+ }
+@@ -1494,7 +1635,8 @@ CompactionJob::CreateFileHandlers(SubcompactionState* sub_compact,
+ Status CompactionJob::ProcessKeyValue(
+     SubcompactionState* sub_compact, ColumnFamilyData* cfd,
+     CompactionIterator* c_iter, const CompactionFileOpenFunc& open_file_func,
+-    const CompactionFileCloseFunc& close_file_func, uint64_t& prev_cpu_micros) {
++    const CompactionFileCloseFunc& close_file_func,
++    uint64_t& prev_cpu_micros) {
+   Status status;
+   const uint64_t kRecordStatsEvery = 1000;
+   [[maybe_unused]] const std::optional<const Slice> end = sub_compact->end;
+@@ -1566,7 +1708,8 @@ Status CompactionJob::ProcessKeyValue(
+                                         &prev_iter_output_internal_key);
+     prev_iter_output_internal_key.sequence = ikey.sequence;
+     prev_iter_output_internal_key.type = ikey.type;
+-    c_iter->Next();
++    VCompCompactionProfileMeasureExclusiveMerge(
++        db_options_.clock, [&]() { c_iter->Next(); });
+ 
+ #ifndef NDEBUG
+     bool stop = false;
+@@ -1726,6 +1869,43 @@ void CompactionJob::ProcessKeyValueCompaction(SubcompactionState* sub_compact) {
+     return;
+   }
+ 
++  std::atomic<uint64_t> local_read_nanos{0};
++  std::atomic<uint64_t> local_write_nanos{0};
++  std::atomic<uint64_t> local_merge_nanos{0};
++  std::atomic<uint64_t> local_compress_nanos{0};
++  std::atomic<uint64_t> local_decompress_nanos{0};
++  std::atomic<uint64_t> local_sst_build_nanos{0};
++  VCompCompactionProfileCounters profile_counters;
++  profile_counters.clock = db_options_.clock;
++  profile_counters.read_nanos = &local_read_nanos;
++  profile_counters.write_nanos = &local_write_nanos;
++  profile_counters.merge_nanos = &local_merge_nanos;
++  profile_counters.compress_nanos = &local_compress_nanos;
++  profile_counters.decompress_nanos = &local_decompress_nanos;
++  profile_counters.sst_build_nanos = &local_sst_build_nanos;
++  VCompCompactionProfileScope profile_scope(&profile_counters);
++  Defer flush_profile_counters([this, &local_read_nanos, &local_write_nanos,
++                                &local_merge_nanos, &local_compress_nanos,
++                                &local_decompress_nanos,
++                                &local_sst_build_nanos]() {
++    AddCompactionBreakdownNanos(compaction_breakdown_stats_.read_nanos,
++                                local_read_nanos.load(std::memory_order_relaxed));
++    AddCompactionBreakdownNanos(compaction_breakdown_stats_.write_nanos,
++                                local_write_nanos.load(std::memory_order_relaxed));
++    AddCompactionBreakdownNanos(compaction_breakdown_stats_.merge_nanos,
++                                local_merge_nanos.load(std::memory_order_relaxed));
++    AddCompactionBreakdownNanos(
++        compaction_breakdown_stats_.compress_nanos,
++        local_compress_nanos.load(std::memory_order_relaxed));
++    AddCompactionBreakdownNanos(
++        compaction_breakdown_stats_.decompress_nanos,
++        local_decompress_nanos.load(std::memory_order_relaxed));
++    AddCompactionBreakdownNanos(
++        compaction_breakdown_stats_.sst_build_nanos,
++        local_sst_build_nanos.load(std::memory_order_relaxed));
++  });
++
++  uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   AutoThreadOperationStageUpdater stage_updater(
+       ThreadStatus::STAGE_COMPACTION_PROCESS_KV);
+ 
+@@ -1740,6 +1920,9 @@ void CompactionJob::ProcessKeyValueCompaction(SubcompactionState* sub_compact) {
+       compaction_filter_from_factory);
+   if (!filter_status.ok()) {
+     sub_compact->status = filter_status;
++    AddCompactionBreakdownMicros(
++        compaction_breakdown_stats_.subcompaction_setup_micros,
++        breakdown_start_micros);
+     return;
+   }
+ 
+@@ -1760,9 +1943,13 @@ void CompactionJob::ProcessKeyValueCompaction(SubcompactionState* sub_compact) {
+       MaybeResumeSubcompactionProgressOnInputIterator(sub_compact, input_iter);
+ 
+   if (status.IsNotFound()) {
+-    input_iter->SeekToFirst();
++    VCompCompactionProfileMeasureExclusiveMerge(
++        db_options_.clock, [&]() { input_iter->SeekToFirst(); });
+   } else if (!status.ok()) {
+     sub_compact->status = status;
++    AddCompactionBreakdownMicros(
++        compaction_breakdown_stats_.subcompaction_setup_micros,
++        breakdown_start_micros);
+     return;
+   }
+ 
+@@ -1778,7 +1965,8 @@ void CompactionJob::ProcessKeyValueCompaction(SubcompactionState* sub_compact) {
+       CreateCompactionIterator(sub_compact, cfd, input_iter, compaction_filter,
+                                merge, blob_resources, write_options);
+   assert(c_iter);
+-  c_iter->SeekToFirst();
++  VCompCompactionProfileMeasureExclusiveMerge(
++      db_options_.clock, [&]() { c_iter->SeekToFirst(); });
+ 
+   TEST_SYNC_POINT("CompactionJob::Run():Inprogress");
+   TEST_SYNC_POINT_CALLBACK("CompactionJob::Run():PausingManualCompaction:1",
+@@ -1788,15 +1976,26 @@ void CompactionJob::ProcessKeyValueCompaction(SubcompactionState* sub_compact) {
+   auto [open_file_func, close_file_func] =
+       CreateFileHandlers(sub_compact, boundaries);
+ 
++  AddCompactionBreakdownMicros(
++      compaction_breakdown_stats_.subcompaction_setup_micros,
++      breakdown_start_micros);
++
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   status = ProcessKeyValue(sub_compact, cfd, c_iter.get(), open_file_func,
+                            close_file_func, prev_cpu_micros);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.process_kv_micros,
++                               breakdown_start_micros);
+ 
+   status = FinalizeProcessKeyValueStatus(cfd, input_iter, c_iter.get(), status);
+ 
++  breakdown_start_micros = db_options_.clock->NowMicros();
+   FinalizeSubcompaction(sub_compact, status, open_file_func, close_file_func,
+                         blob_resources.blob_file_builder.get(), c_iter.get(),
+                         input_iter, start_cpu_micros, prev_cpu_micros,
+                         io_stats);
++  AddCompactionBreakdownMicros(
++      compaction_breakdown_stats_.finalize_subcompaction_micros,
++      breakdown_start_micros);
+ 
+   NotifyOnSubcompactionCompleted(sub_compact);
+ }
+@@ -1876,6 +2075,7 @@ Status CompactionJob::FinishCompactionOutputFile(
+     const Slice& next_table_min_key, const Slice* comp_start_user_key,
+     const Slice* comp_end_user_key, const CompactionIterator* c_iter,
+     SubcompactionState* sub_compact, CompactionOutputs& outputs) {
++  const uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   AutoThreadOperationStageUpdater stage_updater(
+       ThreadStatus::STAGE_COMPACTION_SYNC_FILE);
+   assert(sub_compact != nullptr);
+@@ -2056,6 +2256,8 @@ Status CompactionJob::FinishCompactionOutputFile(
+     s = PersistSubcompactionProgress(sub_compact);
+   }
+   outputs.ResetBuilder();
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.finish_output_micros,
++                               breakdown_start_micros);
+   return s;
+ }
+ 
+@@ -2146,6 +2348,7 @@ Status CompactionJob::InstallCompactionResults(bool* compaction_released) {
+   assert(compact_);
+ 
+   db_mutex_->AssertHeld();
++  const uint64_t edit_start_micros = db_options_.clock->NowMicros();
+ 
+   const ReadOptions read_options(Env::IOActivity::kCompaction);
+   const WriteOptions write_options(Env::IOActivity::kCompaction);
+@@ -2231,11 +2434,16 @@ Status CompactionJob::InstallCompactionResults(bool* compaction_released) {
+     *compaction_released = true;
+   };
+ 
+-  return versions_->LogAndApply(compaction->column_family_data(), read_options,
+-                                write_options, edit, db_mutex_, db_directory_,
+-                                /*new_descriptor_log=*/false,
+-                                /*column_family_options=*/nullptr,
+-                                manifest_wcb);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.install_edit_micros,
++                               edit_start_micros);
++  const uint64_t log_apply_start_micros = db_options_.clock->NowMicros();
++  Status status = versions_->LogAndApply(
++      compaction->column_family_data(), read_options, write_options, edit,
++      db_mutex_, db_directory_, /*new_descriptor_log=*/false,
++      /*column_family_options=*/nullptr, manifest_wcb);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.log_and_apply_micros,
++                               log_apply_start_micros);
++  return status;
+ }
+ 
+ void CompactionJob::RecordCompactionIOStats() {
+@@ -2263,6 +2471,7 @@ void CompactionJob::RecordCompactionIOStats() {
+ 
+ Status CompactionJob::OpenCompactionOutputFile(SubcompactionState* sub_compact,
+                                                CompactionOutputs& outputs) {
++  const uint64_t breakdown_start_micros = db_options_.clock->NowMicros();
+   assert(sub_compact != nullptr);
+ 
+   // no need to lock because VersionSet::next_file_number_ is atomic
+@@ -2314,6 +2523,8 @@ Status CompactionJob::OpenCompactionOutputFile(SubcompactionState* sub_compact,
+         fname, job_id_, FileDescriptor(), kInvalidBlobFileNumber,
+         TableProperties(), TableFileCreationReason::kCompaction, s,
+         kUnknownFileChecksum, kUnknownFileChecksumFuncName);
++    AddCompactionBreakdownMicros(compaction_breakdown_stats_.open_output_micros,
++                                 breakdown_start_micros);
+     return s;
+   }
+ 
+@@ -2368,6 +2579,9 @@ Status CompactionJob::OpenCompactionOutputFile(SubcompactionState* sub_compact,
+                       " failed to generate unique id: %s.",
+                       cfd->GetName().c_str(), job_id_, meta.fd.GetNumber(),
+                       s.ToString().c_str());
++      AddCompactionBreakdownMicros(
++          compaction_breakdown_stats_.open_output_micros,
++          breakdown_start_micros);
+       return s;
+     }
+ 
+@@ -2408,6 +2622,8 @@ Status CompactionJob::OpenCompactionOutputFile(SubcompactionState* sub_compact,
+   outputs.NewBuilder(tboptions);
+ 
+   LogFlush(db_options_.info_log);
++  AddCompactionBreakdownMicros(compaction_breakdown_stats_.open_output_micros,
++                               breakdown_start_micros);
+   return s;
+ }
+ 
+diff --git a/db/compaction/compaction_job.h b/db/compaction/compaction_job.h
+index c9dac611c..7dc693031 100644
+--- a/db/compaction/compaction_job.h
++++ b/db/compaction/compaction_job.h
+@@ -57,6 +57,7 @@ class TableCache;
+ class Version;
+ class VersionEdit;
+ class VersionSet;
++struct VCompCompactionProfileCounters;
+ 
+ class SubcompactionState;
+ 
+@@ -438,6 +439,41 @@ class CompactionJob {
+   Status OpenCompactionOutputFile(SubcompactionState* sub_compact,
+                                   CompactionOutputs& outputs);
+ 
++  struct CompactionBreakdownStats {
++    std::atomic<uint64_t> prepare_micros{0};
++    std::atomic<uint64_t> init_micros{0};
++    std::atomic<uint64_t> run_subcompactions_micros{0};
++    std::atomic<uint64_t> subcompaction_setup_micros{0};
++    std::atomic<uint64_t> process_kv_micros{0};
++    std::atomic<uint64_t> open_output_micros{0};
++    std::atomic<uint64_t> finish_output_micros{0};
++    std::atomic<uint64_t> finalize_subcompaction_micros{0};
++    std::atomic<uint64_t> collect_errors_micros{0};
++    std::atomic<uint64_t> sync_dirs_micros{0};
++    std::atomic<uint64_t> verify_output_micros{0};
++    std::atomic<uint64_t> set_props_micros{0};
++    std::atomic<uint64_t> aggregate_stats_micros{0};
++    std::atomic<uint64_t> input_stats_micros{0};
++    std::atomic<uint64_t> record_verify_micros{0};
++    std::atomic<uint64_t> finalize_run_micros{0};
++    std::atomic<uint64_t> install_stats_micros{0};
++    std::atomic<uint64_t> install_edit_micros{0};
++    std::atomic<uint64_t> log_and_apply_micros{0};
++    std::atomic<uint64_t> install_total_micros{0};
++    std::atomic<uint64_t> read_nanos{0};
++    std::atomic<uint64_t> write_nanos{0};
++    std::atomic<uint64_t> merge_nanos{0};
++    std::atomic<uint64_t> compress_nanos{0};
++    std::atomic<uint64_t> decompress_nanos{0};
++    std::atomic<uint64_t> sst_build_nanos{0};
++  };
++
++  void AddCompactionBreakdownMicros(std::atomic<uint64_t>& counter,
++                                    uint64_t start_micros);
++  void AddCompactionBreakdownNanos(std::atomic<uint64_t>& counter,
++                                   uint64_t nanos);
++  void LogCompactionBreakdown(const Status& status) const;
++
+   void RecordDroppedKeys(const CompactionIterationStats& c_iter_stats,
+                          CompactionJobStats* compaction_job_stats = nullptr);
+ 
+@@ -513,6 +549,8 @@ class CompactionJob {
+   // Writer for persisting compaction progress during compaction
+   log::Writer* compaction_progress_writer_ = nullptr;
+ 
++  CompactionBreakdownStats compaction_breakdown_stats_;
++
+   // Get table file name in where it's outputting to, which should also be in
+   // `output_directory_`.
+   virtual std::string GetTableFileName(uint64_t file_number);
+diff --git a/db/compaction/compaction_outputs.cc b/db/compaction/compaction_outputs.cc
+index 34dc5f9ed..bbd76d194 100644
+--- a/db/compaction/compaction_outputs.cc
++++ b/db/compaction/compaction_outputs.cc
+@@ -11,6 +11,7 @@
+ #include "db/compaction/compaction_outputs.h"
+ 
+ #include "db/builder.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ 
+ namespace ROCKSDB_NAMESPACE {
+ 
+@@ -33,7 +34,9 @@ Status CompactionOutputs::Finish(
+     relevant_mapping.SetCapacity(kMaxSeqnoTimePairsPerSST);
+     builder_->SetSeqnoTimeTableProperties(relevant_mapping,
+                                           meta->oldest_ancester_time);
+-    s = builder_->Finish();
++    VCompCompactionProfileMeasureExclusiveSstBuild(
++        compaction_->immutable_options().clock,
++        [&]() { s = builder_->Finish(); });
+ 
+   } else {
+     builder_->Abandon();
+@@ -373,72 +376,78 @@ Status CompactionOutputs::AddToOutput(
+     // 2. range tombstone may be dropped at bottommost level.
+     return s;
+   }
+-  const Slice& key = c_iter.key();
+-  if (ShouldStopBefore(c_iter) && HasBuilder()) {
+-    s = close_file_func(c_iter.InputStatus(), prev_iter_output_internal_key,
+-                        key, &c_iter, *this);
+-    if (!s.ok()) {
+-      return s;
+-    }
+-    // reset grandparent information
+-    grandparent_boundary_switched_num_ = 0;
+-    grandparent_overlapped_bytes_ =
+-        GetCurrentKeyGrandparentOverlappedBytes(key);
+-    if (UNLIKELY(is_range_del)) {
+-      // lower bound for this new output file, this is needed as the lower bound
+-      // does not come from the smallest point key in this case.
+-      range_tombstone_lower_bound_.DecodeFrom(key);
+-    } else {
+-      range_tombstone_lower_bound_.Clear();
+-    }
+-  }
++  VCompCompactionProfileMeasureExclusiveSstBuild(
++      compaction_->immutable_options().clock, [&]() {
++        const Slice& key = c_iter.key();
++        if (ShouldStopBefore(c_iter) && HasBuilder()) {
++          s = close_file_func(c_iter.InputStatus(),
++                              prev_iter_output_internal_key, key, &c_iter,
++                              *this);
++          if (!s.ok()) {
++            return;
++          }
++          // Reset grandparent and boundary state for the next output SST.
++          grandparent_boundary_switched_num_ = 0;
++          grandparent_overlapped_bytes_ =
++              GetCurrentKeyGrandparentOverlappedBytes(key);
++          if (UNLIKELY(is_range_del)) {
++            // Range tombstones may define a lower bound independent of the
++            // first point key in the new output SST.
++            range_tombstone_lower_bound_.DecodeFrom(key);
++          } else {
++            range_tombstone_lower_bound_.Clear();
++          }
++        }
+ 
+-  // Open output file if necessary
+-  if (!HasBuilder()) {
+-    s = open_file_func(*this);
+-    if (!s.ok()) {
+-      return s;
+-    }
+-  }
++        // Open output file if necessary.
++        if (!HasBuilder()) {
++          s = open_file_func(*this);
++          if (!s.ok()) {
++            return;
++          }
++        }
+ 
+-  // c_iter may emit range deletion keys, so update `last_key_for_partitioner_`
+-  // here before returning below when `is_range_del` is true
+-  if (partitioner_) {
+-    last_key_for_partitioner_.assign(c_iter.user_key().data_,
+-                                     c_iter.user_key().size_);
+-  }
++        // c_iter may emit range deletion keys, so update
++        // `last_key_for_partitioner_` before returning below.
++        if (partitioner_) {
++          last_key_for_partitioner_.assign(c_iter.user_key().data_,
++                                           c_iter.user_key().size_);
++        }
+ 
+-  if (UNLIKELY(is_range_del)) {
+-    return s;
+-  }
++        if (UNLIKELY(is_range_del)) {
++          return;
++        }
+ 
+-  assert(builder_ != nullptr);
+-  const Slice& value = c_iter.value();
+-  s = current_output().validator.Add(key, value);
+-  if (!s.ok()) {
+-    return s;
+-  }
+-  builder_->Add(key, value);
++        assert(builder_ != nullptr);
++        const Slice& value = c_iter.value();
++        s = current_output().validator.Add(key, value);
++        if (s.ok()) {
++          builder_->Add(key, value);
++        }
++        if (!s.ok()) {
++          return;
++        }
+ 
+-  stats_.num_output_records++;
+-  current_output_file_size_ = builder_->EstimatedFileSize();
++        stats_.num_output_records++;
++        current_output_file_size_ = builder_->EstimatedFileSize();
+ 
+-  if (blob_garbage_meter_) {
+-    s = blob_garbage_meter_->ProcessOutFlow(key, value);
+-  }
++        if (blob_garbage_meter_) {
++          s = blob_garbage_meter_->ProcessOutFlow(key, value);
++        }
+ 
+-  if (!s.ok()) {
+-    return s;
+-  }
++        if (!s.ok()) {
++          return;
++        }
+ 
+-  const ParsedInternalKey& ikey = c_iter.ikey();
+-  if (ikey.type == kTypeValuePreferredSeqno) {
+-    SequenceNumber preferred_seqno = ParsePackedValueForSeqno(value);
+-    smallest_preferred_seqno_ =
+-        std::min(smallest_preferred_seqno_, preferred_seqno);
+-  }
+-  s = current_output().meta.UpdateBoundaries(key, value, ikey.sequence,
+-                                             ikey.type);
++        const ParsedInternalKey& ikey = c_iter.ikey();
++        if (ikey.type == kTypeValuePreferredSeqno) {
++          SequenceNumber preferred_seqno = ParsePackedValueForSeqno(value);
++          smallest_preferred_seqno_ =
++              std::min(smallest_preferred_seqno_, preferred_seqno);
++        }
++        s = current_output().meta.UpdateBoundaries(key, value, ikey.sequence,
++                                                   ikey.type);
++      });
+ 
+   return s;
+ }
+diff --git a/db/flush_job.cc b/db/flush_job.cc
+index 12f94d7e7..5f9f4e053 100644
+--- a/db/flush_job.cc
++++ b/db/flush_job.cc
+@@ -33,6 +33,7 @@
+ #include "monitoring/iostats_context_imp.h"
+ #include "monitoring/perf_context_imp.h"
+ #include "monitoring/thread_status_util.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "port/port.h"
+ #include "rocksdb/db.h"
+ #include "rocksdb/env.h"
+@@ -141,6 +142,47 @@ FlushJob::FlushJob(
+ 
+ FlushJob::~FlushJob() { ThreadStatusUtil::ResetThreadStatus(); }
+ 
++void FlushJob::LogFlushBreakdown(const Status& status,
++                                 uint64_t total_tracked_micros,
++                                 uint64_t input_entries, uint64_t input_bytes,
++                                 bool mempurge_succeeded) const {
++  const auto load_nanos = [](const std::atomic<uint64_t>& counter) {
++    return counter.load(std::memory_order_relaxed);
++  };
++  const uint64_t sort_micros =
++      load_nanos(flush_breakdown_stats_.sort_nanos) / 1000;
++  const uint64_t write_micros =
++      load_nanos(flush_breakdown_stats_.write_nanos) / 1000;
++  const uint64_t compress_micros =
++      load_nanos(flush_breakdown_stats_.compress_nanos) / 1000;
++  const uint64_t sst_build_micros =
++      load_nanos(flush_breakdown_stats_.sst_build_nanos) / 1000;
++  const uint64_t categorized_micros =
++      sort_micros + write_micros + compress_micros + sst_build_micros;
++  const uint64_t other_micros =
++      total_tracked_micros > categorized_micros
++          ? total_tracked_micros - categorized_micros
++          : 0;
++
++  ROCKS_LOG_INFO(
++      db_options_.info_log,
++      "VCOMP_PERF_FLUSH_BREAKDOWN job=%d cf=%s reason=%d memtables=%zu "
++      "input_entries=%" PRIu64 " input_bytes=%" PRIu64
++      " output_files=%d output_bytes=%" PRIu64
++      " status=%s mempurge=%d total_tracked_us=%" PRIu64
++      " sort_us=%" PRIu64 " write_us=%" PRIu64
++      " compress_us=%" PRIu64 " sst_build_us=%" PRIu64
++      " other_us=%" PRIu64 " compression=%s",
++      job_context_->job_id, cfd_->GetName().c_str(),
++      static_cast<int>(flush_reason_), mems_.size(), input_entries, input_bytes,
++      meta_.fd.GetFileSize() > 0 ? 1 : 0, meta_.fd.GetFileSize(),
++      status.ok() ? "ok" : "error", mempurge_succeeded ? 1 : 0,
++      total_tracked_micros, sort_micros, write_micros, compress_micros,
++      sst_build_micros, other_micros,
++      CompressionTypeToString(output_compression_).c_str());
++  LogFlush(db_options_.info_log);
++}
++
+ void FlushJob::ReportStartedFlush() {
+   ThreadStatusUtil::SetEnableTracking(db_options_.enable_thread_tracking);
+   ThreadStatusUtil::SetColumnFamily(cfd_);
+@@ -234,6 +276,23 @@ Status FlushJob::Run(LogsWithPrepTracker* prep_tracker, FileMetaData* file_meta,
+     return Status::OK();
+   }
+ 
++  const uint64_t flush_breakdown_start_micros = clock_->NowMicros();
++  uint64_t flush_breakdown_input_entries = 0;
++  uint64_t flush_breakdown_input_bytes = 0;
++  for (const ReadOnlyMemTable* mem : mems_) {
++    flush_breakdown_input_entries += mem->NumEntries();
++    flush_breakdown_input_bytes += mem->GetDataSize();
++  }
++  VCompCompactionProfileCounters flush_profile_counters;
++  flush_profile_counters.clock = clock_;
++  flush_profile_counters.write_nanos = &flush_breakdown_stats_.write_nanos;
++  flush_profile_counters.sort_nanos = &flush_breakdown_stats_.sort_nanos;
++  flush_profile_counters.compress_nanos =
++      &flush_breakdown_stats_.compress_nanos;
++  flush_profile_counters.sst_build_nanos =
++      &flush_breakdown_stats_.sst_build_nanos;
++  VCompCompactionProfileScope flush_profile_scope(&flush_profile_counters);
++
+   // I/O measurement variables
+   PerfLevel prev_perf_level = PerfLevel::kEnableTime;
+   uint64_t prev_write_nanos = 0;
+@@ -377,6 +436,15 @@ Status FlushJob::Run(LogsWithPrepTracker* prep_tracker, FileMetaData* file_meta,
+            << (IOSTATS(cpu_read_nanos) - prev_cpu_read_nanos);
+   }
+ 
++  const uint64_t flush_breakdown_end_micros = clock_->NowMicros();
++  LogFlushBreakdown(
++      s,
++      flush_breakdown_end_micros >= flush_breakdown_start_micros
++          ? flush_breakdown_end_micros - flush_breakdown_start_micros
++          : 0,
++      flush_breakdown_input_entries, flush_breakdown_input_bytes,
++      mempurge_s.ok());
++
+   TEST_SYNC_POINT("FlushJob::End");
+   return s;
+ }
+@@ -993,19 +1061,21 @@ Status FlushJob::WriteLevel0Table() {
+           preclude_last_level_min_seqno_ == kMaxSequenceNumber
+               ? preclude_last_level_min_seqno_
+               : std::min(earliest_snapshot_, preclude_last_level_min_seqno_));
+-      s = BuildTable(
+-          dbname_, versions_, db_options_, tboptions, file_options_,
+-          cfd_->table_cache(), iter.get(), std::move(range_del_iters), &meta_,
+-          &blob_file_additions, job_context_->snapshot_seqs, earliest_snapshot_,
+-          job_context_->earliest_write_conflict_snapshot,
+-          job_context_->GetJobSnapshotSequence(),
+-          job_context_->snapshot_checker,
+-          mutable_cf_options_.paranoid_file_checks, cfd_->internal_stats(),
+-          &io_s, io_tracer_, BlobFileCreationReason::kFlush,
+-          seqno_to_time_mapping_.get(), event_logger_, job_context_->job_id,
+-          &table_properties_, write_hint, full_history_ts_low, blob_callback_,
+-          base_, &memtable_payload_bytes, &memtable_garbage_bytes,
+-          &flush_stats);
++      VCompCompactionProfileMeasureExclusiveSstBuild(clock_, [&]() {
++        s = BuildTable(
++            dbname_, versions_, db_options_, tboptions, file_options_,
++            cfd_->table_cache(), iter.get(), std::move(range_del_iters), &meta_,
++            &blob_file_additions, job_context_->snapshot_seqs,
++            earliest_snapshot_, job_context_->earliest_write_conflict_snapshot,
++            job_context_->GetJobSnapshotSequence(),
++            job_context_->snapshot_checker,
++            mutable_cf_options_.paranoid_file_checks, cfd_->internal_stats(),
++            &io_s, io_tracer_, BlobFileCreationReason::kFlush,
++            seqno_to_time_mapping_.get(), event_logger_, job_context_->job_id,
++            &table_properties_, write_hint, full_history_ts_low, blob_callback_,
++            base_, &memtable_payload_bytes, &memtable_garbage_bytes,
++            &flush_stats);
++      });
+       TEST_SYNC_POINT_CALLBACK("FlushJob::WriteLevel0Table:s", &s);
+       // TODO: Cleanup io_status in BuildTable and table builders
+       assert(!s.ok() || io_s.ok());
+diff --git a/db/flush_job.h b/db/flush_job.h
+index aa95c7b41..ca85a9d33 100644
+--- a/db/flush_job.h
++++ b/db/flush_job.h
+@@ -103,6 +103,17 @@ class FlushJob {
+   void RecordFlushIOStats();
+   Status WriteLevel0Table();
+ 
++  struct FlushBreakdownStats {
++    std::atomic<uint64_t> sort_nanos{0};
++    std::atomic<uint64_t> write_nanos{0};
++    std::atomic<uint64_t> compress_nanos{0};
++    std::atomic<uint64_t> sst_build_nanos{0};
++  };
++
++  void LogFlushBreakdown(const Status& status, uint64_t total_tracked_micros,
++                         uint64_t input_entries, uint64_t input_bytes,
++                         bool mempurge_succeeded) const;
++
+   // Memtable Garbage Collection algorithm: a MemPurge takes the list
+   // of immutable memtables and filters out (or "purge") the outdated bytes
+   // out of it. The output (the filtered bytes, or "useful payload") is
+@@ -232,6 +243,8 @@ class FlushJob {
+   // `earliest_snapshot_` will be output to the proximal level had it gone
+   // through a compaction to the last level.
+   SequenceNumber preclude_last_level_min_seqno_ = kMaxSequenceNumber;
++
++  FlushBreakdownStats flush_breakdown_stats_;
+ };
+ 
+ }  // namespace ROCKSDB_NAMESPACE
+diff --git a/file/file_prefetch_buffer.cc b/file/file_prefetch_buffer.cc
+index dadc8e46e..3ea52397a 100644
+--- a/file/file_prefetch_buffer.cc
++++ b/file/file_prefetch_buffer.cc
+@@ -15,6 +15,7 @@
+ #include "file/random_access_file_reader.h"
+ #include "monitoring/histogram.h"
+ #include "monitoring/iostats_context_imp.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "port/port.h"
+ #include "test_util/sync_point.h"
+ #include "util/random.h"
+@@ -97,13 +98,18 @@ Status FilePrefetchBuffer::Read(BufferInfo* buf, const IOOptions& opts,
+   Slice result;
+   Status s;
+   char* to_buf = nullptr;
+-  if (use_fs_buffer) {
+-    s = FSBufferDirectRead(reader, buf, opts, start_offset + aligned_useful_len,
+-                           read_len, result);
+-  } else {
+-    to_buf = buf->buffer_.BufferStart() + aligned_useful_len;
+-    s = reader->Read(opts, start_offset + aligned_useful_len, read_len, &result,
+-                     to_buf, /*aligned_buf=*/nullptr);
++  {
++    VCompCompactionProfileTimer vcomp_read_timer(
++        VCompCompactionProfileReadCounter(), clock_);
++    if (use_fs_buffer) {
++      s = FSBufferDirectRead(reader, buf, opts,
++                             start_offset + aligned_useful_len, read_len,
++                             result);
++    } else {
++      to_buf = buf->buffer_.BufferStart() + aligned_useful_len;
++      s = reader->Read(opts, start_offset + aligned_useful_len, read_len,
++                       &result, to_buf, /*aligned_buf=*/nullptr);
++    }
+   }
+ 
+ #ifndef NDEBUG
+@@ -152,8 +158,13 @@ Status FilePrefetchBuffer::ReadAsync(BufferInfo* buf, const IOOptions& opts,
+   req.scratch = buf->buffer_.BufferStart();
+   buf->async_req_len_ = req.len;
+ 
+-  Status s = reader->ReadAsync(req, opts, fp, buf, &(buf->io_handle_),
+-                               &(buf->del_fn_), /*aligned_buf =*/nullptr);
++  Status s;
++  {
++    VCompCompactionProfileTimer vcomp_read_timer(
++        VCompCompactionProfileReadCounter(), clock_);
++    s = reader->ReadAsync(req, opts, fp, buf, &(buf->io_handle_),
++                          &(buf->del_fn_), /*aligned_buf =*/nullptr);
++  }
+   req.status.PermitUncheckedError();
+   if (s.ok()) {
+     if (usage_ == FilePrefetchBufferUsage::kUserScanPrefetch) {
+diff --git a/file/writable_file_writer.cc b/file/writable_file_writer.cc
+index 2a92c0754..6e5bb24c2 100644
+--- a/file/writable_file_writer.cc
++++ b/file/writable_file_writer.cc
+@@ -16,6 +16,7 @@
+ #include "file/file_util.h"
+ #include "monitoring/histogram.h"
+ #include "monitoring/iostats_context_imp.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "port/port.h"
+ #include "rocksdb/io_status.h"
+ #include "rocksdb/system_clock.h"
+@@ -525,8 +526,12 @@ IOStatus WritableFileWriter::SyncInternal(const IOOptions& opts,
+   }
+ 
+   if (use_fsync) {
++    VCompCompactionProfileTimer vcomp_write_timer(
++        VCompCompactionProfileWriteCounter(), clock_);
+     s = writable_file_->Fsync(opts, nullptr);
+   } else {
++    VCompCompactionProfileTimer vcomp_write_timer(
++        VCompCompactionProfileWriteCounter(), clock_);
+     s = writable_file_->Sync(opts, nullptr);
+   }
+   if (ShouldNotifyListeners()) {
+@@ -615,9 +620,13 @@ IOStatus WritableFileWriter::WriteBuffered(const IOOptions& opts,
+         if (perform_data_verification_) {
+           Crc32cHandoffChecksumCalculation(src, allowed, checksum_buf);
+           v_info.checksum = Slice(checksum_buf, sizeof(uint32_t));
++          VCompCompactionProfileTimer vcomp_write_timer(
++              VCompCompactionProfileWriteCounter(), clock_);
+           s = writable_file_->Append(Slice(src, allowed), opts, v_info,
+                                      nullptr);
+         } else {
++          VCompCompactionProfileTimer vcomp_write_timer(
++              VCompCompactionProfileWriteCounter(), clock_);
+           s = writable_file_->Append(Slice(src, allowed), opts, nullptr);
+         }
+         if (!s.ok()) {
+@@ -834,9 +843,13 @@ IOStatus WritableFileWriter::WriteDirect(const IOOptions& opts) {
+       if (perform_data_verification_) {
+         Crc32cHandoffChecksumCalculation(src, size, checksum_buf);
+         v_info.checksum = Slice(checksum_buf, sizeof(uint32_t));
++        VCompCompactionProfileTimer vcomp_write_timer(
++            VCompCompactionProfileWriteCounter(), clock_);
+         s = writable_file_->PositionedAppend(Slice(src, size), write_offset,
+                                              opts, v_info, nullptr);
+       } else {
++        VCompCompactionProfileTimer vcomp_write_timer(
++            VCompCompactionProfileWriteCounter(), clock_);
+         s = writable_file_->PositionedAppend(Slice(src, size), write_offset,
+                                              opts, nullptr);
+       }
+diff --git a/memtable/vectorrep.cc b/memtable/vectorrep.cc
+index 738f89f79..a621f8fcd 100644
+--- a/memtable/vectorrep.cc
++++ b/memtable/vectorrep.cc
+@@ -12,6 +12,7 @@
+ #include "db/memtable.h"
+ #include "memory/arena.h"
+ #include "memtable/stl_wrappers.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "port/port.h"
+ #include "rocksdb/memtablerep.h"
+ #include "rocksdb/utilities/options_type.h"
+@@ -201,6 +202,9 @@ void VectorRep::Iterator::DoSort() const {
+   if (!sorted_ && vrep_ != nullptr) {
+     WriteLock l(&vrep_->rwlock_);
+     if (!vrep_->sorted_) {
++      VCompCompactionProfileTimer sort_timer(
++          VCompCompactionProfileSortCounter(),
++          VCompCompactionProfileClock());
+       std::sort(bucket_->begin(), bucket_->end(),
+                 stl_wrappers::Compare(compare_));
+       cit_ = bucket_->begin();
+@@ -209,6 +213,8 @@ void VectorRep::Iterator::DoSort() const {
+     sorted_ = true;
+   }
+   if (!sorted_) {
++    VCompCompactionProfileTimer sort_timer(
++        VCompCompactionProfileSortCounter(), VCompCompactionProfileClock());
+     std::sort(bucket_->begin(), bucket_->end(),
+               stl_wrappers::Compare(compare_));
+     cit_ = bucket_->begin();
+diff --git a/monitoring/vcomp_compaction_profiler.h b/monitoring/vcomp_compaction_profiler.h
+new file mode 100644
+index 000000000..1c1c07067
+--- /dev/null
++++ b/monitoring/vcomp_compaction_profiler.h
+@@ -0,0 +1,200 @@
++// Copyright (c) 2011-present, Facebook, Inc.  All rights reserved.
++#pragma once
++
++#include <atomic>
++#include <cstdint>
++#include <utility>
++
++#include "rocksdb/system_clock.h"
++
++namespace ROCKSDB_NAMESPACE {
++
++struct VCompCompactionProfileCounters {
++  SystemClock* clock = nullptr;
++  std::atomic<uint64_t>* read_nanos = nullptr;
++  std::atomic<uint64_t>* write_nanos = nullptr;
++  std::atomic<uint64_t>* sort_nanos = nullptr;
++  std::atomic<uint64_t>* merge_nanos = nullptr;
++  std::atomic<uint64_t>* compress_nanos = nullptr;
++  std::atomic<uint64_t>* decompress_nanos = nullptr;
++  std::atomic<uint64_t>* sst_build_nanos = nullptr;
++};
++
++inline thread_local VCompCompactionProfileCounters*
++    vcomp_compaction_profile_counters = nullptr;
++
++class VCompCompactionProfileScope {
++ public:
++  explicit VCompCompactionProfileScope(
++      VCompCompactionProfileCounters* counters)
++      : previous_(vcomp_compaction_profile_counters) {
++    vcomp_compaction_profile_counters = counters;
++  }
++
++  ~VCompCompactionProfileScope() {
++    vcomp_compaction_profile_counters = previous_;
++  }
++
++  VCompCompactionProfileScope(const VCompCompactionProfileScope&) = delete;
++  VCompCompactionProfileScope& operator=(const VCompCompactionProfileScope&) =
++      delete;
++
++ private:
++  VCompCompactionProfileCounters* previous_;
++};
++
++inline bool VCompCompactionProfileActive() {
++  return vcomp_compaction_profile_counters != nullptr;
++}
++
++inline SystemClock* VCompCompactionProfileClock() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->clock;
++}
++
++inline void VCompCompactionProfileAddNanos(std::atomic<uint64_t>* counter,
++                                           uint64_t nanos) {
++  if (counter != nullptr && nanos > 0) {
++    counter->fetch_add(nanos, std::memory_order_relaxed);
++  }
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileReadCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->read_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileWriteCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->write_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileSortCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->sort_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileMergeCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->merge_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileCompressCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->compress_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileDecompressCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->decompress_nanos;
++}
++
++inline std::atomic<uint64_t>* VCompCompactionProfileSstBuildCounter() {
++  return vcomp_compaction_profile_counters == nullptr
++             ? nullptr
++             : vcomp_compaction_profile_counters->sst_build_nanos;
++}
++
++inline uint64_t VCompCompactionProfileLoadCounter(
++    const std::atomic<uint64_t>* counter) {
++  return counter == nullptr ? 0 : counter->load(std::memory_order_relaxed);
++}
++
++template <typename Fn>
++inline void VCompCompactionProfileMeasureExclusiveCounter(
++    std::atomic<uint64_t>* target_counter, SystemClock* clock, Fn&& fn) {
++  VCompCompactionProfileCounters* counters =
++      vcomp_compaction_profile_counters;
++  if (clock == nullptr || counters == nullptr || target_counter == nullptr) {
++    fn();
++    return;
++  }
++
++  const uint64_t read_before =
++      VCompCompactionProfileLoadCounter(counters->read_nanos);
++  const uint64_t write_before =
++      VCompCompactionProfileLoadCounter(counters->write_nanos);
++  const uint64_t sort_before =
++      VCompCompactionProfileLoadCounter(counters->sort_nanos);
++  const uint64_t merge_before =
++      VCompCompactionProfileLoadCounter(counters->merge_nanos);
++  const uint64_t compress_before =
++      VCompCompactionProfileLoadCounter(counters->compress_nanos);
++  const uint64_t decompress_before =
++      VCompCompactionProfileLoadCounter(counters->decompress_nanos);
++  const uint64_t sst_build_before =
++      VCompCompactionProfileLoadCounter(counters->sst_build_nanos);
++  const uint64_t start_nanos = clock->NowNanos();
++
++  fn();
++
++  const uint64_t end_nanos = clock->NowNanos();
++  const uint64_t elapsed_nanos =
++      end_nanos >= start_nanos ? end_nanos - start_nanos : 0;
++  const uint64_t nested_nanos =
++      (VCompCompactionProfileLoadCounter(counters->read_nanos) -
++       read_before) +
++      (VCompCompactionProfileLoadCounter(counters->write_nanos) -
++       write_before) +
++      (VCompCompactionProfileLoadCounter(counters->sort_nanos) - sort_before) +
++      (VCompCompactionProfileLoadCounter(counters->merge_nanos) -
++       merge_before) +
++      (VCompCompactionProfileLoadCounter(counters->compress_nanos) -
++       compress_before) +
++      (VCompCompactionProfileLoadCounter(counters->decompress_nanos) -
++       decompress_before) +
++      (VCompCompactionProfileLoadCounter(counters->sst_build_nanos) -
++       sst_build_before);
++
++  VCompCompactionProfileAddNanos(
++      target_counter,
++      elapsed_nanos > nested_nanos ? elapsed_nanos - nested_nanos : 0);
++}
++
++template <typename Fn>
++inline void VCompCompactionProfileMeasureExclusiveMerge(SystemClock* clock,
++                                                        Fn&& fn) {
++  VCompCompactionProfileMeasureExclusiveCounter(
++      VCompCompactionProfileMergeCounter(), clock, std::forward<Fn>(fn));
++}
++
++template <typename Fn>
++inline void VCompCompactionProfileMeasureExclusiveSstBuild(SystemClock* clock,
++                                                           Fn&& fn) {
++  VCompCompactionProfileMeasureExclusiveCounter(
++      VCompCompactionProfileSstBuildCounter(), clock, std::forward<Fn>(fn));
++}
++
++class VCompCompactionProfileTimer {
++ public:
++  VCompCompactionProfileTimer(std::atomic<uint64_t>* counter,
++                              SystemClock* clock)
++      : counter_(counter), clock_(counter == nullptr ? nullptr : clock),
++        start_nanos_(clock_ == nullptr ? 0 : clock_->NowNanos()) {}
++
++  ~VCompCompactionProfileTimer() {
++    if (counter_ != nullptr && clock_ != nullptr) {
++      const uint64_t now_nanos = clock_->NowNanos();
++      VCompCompactionProfileAddNanos(
++          counter_, now_nanos >= start_nanos_ ? now_nanos - start_nanos_ : 0);
++    }
++  }
++
++  VCompCompactionProfileTimer(const VCompCompactionProfileTimer&) = delete;
++  VCompCompactionProfileTimer& operator=(
++      const VCompCompactionProfileTimer&) = delete;
++
++ private:
++  std::atomic<uint64_t>* counter_;
++  SystemClock* clock_;
++  uint64_t start_nanos_;
++};
++
++}  // namespace ROCKSDB_NAMESPACE
+diff --git a/table/block_based/block_based_table_builder.cc b/table/block_based/block_based_table_builder.cc
+index 74c90edea..861f34048 100644
+--- a/table/block_based/block_based_table_builder.cc
++++ b/table/block_based/block_based_table_builder.cc
+@@ -29,6 +29,7 @@
+ #include "index_builder.h"
+ #include "logging/logging.h"
+ #include "memory/memory_allocator_impl.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "options/options_helper.h"
+ #include "rocksdb/cache.h"
+ #include "rocksdb/comparator.h"
+@@ -1902,9 +1903,13 @@ Status BlockBasedTableBuilder::CompressAndVerifyBlock(
+            uncompressed_block_data.size()) >>
+           10);
+       compressed_output->ResetForSize(max_compressed_size);
+-      status = compressor->CompressBlock(
+-          uncompressed_block_data, compressed_output->data(),
+-          &compressed_output->MutableSize(), &type, &working_area.compress);
++      {
++        VCompCompactionProfileTimer vcomp_compress_timer(
++            VCompCompactionProfileCompressCounter(), r->ioptions.clock);
++        status = compressor->CompressBlock(
++            uncompressed_block_data, compressed_output->data(),
++            &compressed_output->MutableSize(), &type, &working_area.compress);
++      }
+ 
+       // Post-condition of Compressor::CompressBlock
+       assert(type == kNoCompression || status.ok());
+diff --git a/table/block_fetcher.cc b/table/block_fetcher.cc
+index 6c73df23b..c18e261f3 100644
+--- a/table/block_fetcher.cc
++++ b/table/block_fetcher.cc
+@@ -16,6 +16,7 @@
+ #include "logging/logging.h"
+ #include "memory/memory_allocator_impl.h"
+ #include "monitoring/perf_context_imp.h"
++#include "monitoring/vcomp_compaction_profiler.h"
+ #include "rocksdb/compression_type.h"
+ #include "rocksdb/env.h"
+ #include "table/block_based/block.h"
+@@ -255,6 +256,8 @@ void BlockFetcher::ReadBlock(bool retry) {
+   if (io_status_.ok()) {
+     if (file_->use_direct_io()) {
+       PERF_TIMER_GUARD(block_read_time);
++      VCompCompactionProfileTimer vcomp_read_timer(
++          VCompCompactionProfileReadCounter(), ioptions_.clock);
+       PERF_CPU_TIMER_GUARD(
+           block_read_cpu_time,
+           ioptions_.env ? ioptions_.env->GetSystemClock().get() : nullptr);
+@@ -265,6 +268,8 @@ void BlockFetcher::ReadBlock(bool retry) {
+       used_buf_ = const_cast<char*>(slice_.data());
+     } else if (use_fs_scratch_) {
+       PERF_TIMER_GUARD(block_read_time);
++      VCompCompactionProfileTimer vcomp_read_timer(
++          VCompCompactionProfileReadCounter(), ioptions_.clock);
+       PERF_CPU_TIMER_GUARD(
+           block_read_cpu_time,
+           ioptions_.env ? ioptions_.env->GetSystemClock().get() : nullptr);
+@@ -282,6 +287,8 @@ void BlockFetcher::ReadBlock(bool retry) {
+       PrepareBufferForBlockFromFile();
+ 
+       PERF_TIMER_GUARD(block_read_time);
++      VCompCompactionProfileTimer vcomp_read_timer(
++          VCompCompactionProfileReadCounter(), ioptions_.clock);
+       PERF_CPU_TIMER_GUARD(
+           block_read_cpu_time,
+           ioptions_.env ? ioptions_.env->GetSystemClock().get() : nullptr);
+@@ -391,6 +398,8 @@ IOStatus BlockFetcher::ReadBlockContents() {
+ 
+   if (do_uncompress_ && compression_type() != kNoCompression) {
+     PERF_TIMER_GUARD(block_decompress_time);
++    VCompCompactionProfileTimer vcomp_decompress_timer(
++        VCompCompactionProfileDecompressCounter(), ioptions_.clock);
+     // Process the compressed block without trailer
+     slice_.size_ = block_size_;
+     decomp_args_.compressed_data = slice_;
+@@ -446,6 +455,8 @@ IOStatus BlockFetcher::ReadAsyncBlockContents() {
+ 
+         if (do_uncompress_ && compression_type() != kNoCompression) {
+           PERF_TIMER_GUARD(block_decompress_time);
++          VCompCompactionProfileTimer vcomp_decompress_timer(
++              VCompCompactionProfileDecompressCounter(), ioptions_.clock);
+           // Process the compressed block without trailer
+           slice_.size_ = block_size_;
+           decomp_args_.compressed_data = slice_;

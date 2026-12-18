@@ -1,0 +1,17 @@
+run_id=baseline_u25_jh
+started=2026-11-08T05:46:56+00:00
+trace=/work/vcomp/load_traces/uniq_1000gib_24x1000_u0p25_s12345678.vload
+dataset=1000GiB key=24 value=1000 num=1048576000 compression=none level_mult=10
+host=jh-storage-node nproc=32 smt=off
+cpu_power=governor:performance epp:performance idle_disabled:C1E,C6,
+binary=/home/godong/virtual_compaction/vcomp/db_bench
+binary_sha256=deefcf28dfd7566117ead75f6d185def20b1ee6c43a9d0c865adf6284d54edcc
+rocksdb_commit=be506cd9a9e7ad3d9380432a539debe3b5ebc0d4
+compiler=g++-11 (Ubuntu 11.5.0-1ubuntu1~24.04.1) 11.5.0
+db=/work/vcomp/exp/baseline_u25_jh/baseline_1kb
+fs_before=48671407419392 9460350730240
+finished=2026-11-08T06:44:49+00:00
+exit_code=0
+elapsed_sec=3472.355535882
+db_bytes=295002401508
+fs_after=48966425272320 9165332877312

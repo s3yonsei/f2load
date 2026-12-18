@@ -1,0 +1,16 @@
+run_id=baseline_jh_b1k_8tb
+started=2026-11-06T23:32:25+00:00
+dataset=8000GiB key=24 value=1000 num=8388608000 compression=none
+host=jh-storage-node nproc=32 smt=off
+cpu_power=governor:performance epp:performance idle_disabled:C1E,C6,
+binary=/home/godong/virtual_compaction/vcomp/../rocksdb-v10.10.1-release/db_bench
+binary_sha256=1533afff5e1b22733a71fef837f1d70b921f526cd79d6e1b6483ea8b79768297
+rocksdb_commit=4595a5e95ae8525c42e172a054435782b3479c57
+compiler=g++-11 (Ubuntu 11.5.0-1ubuntu1~24.04.1) 11.5.0
+db=/work/vcomp/exp/baseline_jh_b1k_8tb/db
+fs_before=48654629928960 9477128220672
+finished=2026-11-07T11:10:06+00:00
+exit_code=0
+elapsed_sec=41861.206153989
+db_bytes=6656321228317
+fs_after=55311398146048 2820360003584

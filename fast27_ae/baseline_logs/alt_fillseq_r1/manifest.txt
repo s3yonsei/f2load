@@ -1,0 +1,17 @@
+run_id=h_fillseq_uniq
+started=2026-11-09T13:53:30+00:00
+trace=/work/vcomp/load_traces/fillseq_keyset_baseline_1010_jh_261104.vload
+dataset=1000GiB key=24 value=1000 num=1048576000 compression=none level_mult=10 level_base=268435456
+host=jh-storage-node nproc=32 smt=off
+cpu_power=governor:performance epp:performance idle_disabled:C1E,C6,
+binary=/home/godong/virtual_compaction/vcomp/db_bench
+binary_sha256=50113b3469e676a820a7105a37adda56e6ff003897798d065d4781d683e12f87
+rocksdb_commit=ea29c0c6ce78cdb65136e9367d2b75e51f14008c
+compiler=g++-11 (Ubuntu 11.5.0-1ubuntu1~24.04.1) 11.5.0
+db=/work/vcomp/exp/h_fillseq_uniq/baseline_1kb
+fs_before=48693487583232 9438270566400
+finished=2026-11-09T14:03:10+00:00
+exit_code=0
+elapsed_sec=579.313528614
+db_bytes=689594799944
+fs_after=49383101267968 8748656881664

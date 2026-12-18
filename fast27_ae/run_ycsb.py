@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run YCSB workloads A-F on loaded DBs and record throughput, latency and RocksDB counters.
+"""Run YCSB workloads A-F and MixGraph (letter m) on loaded DBs and record throughput, latency and RocksDB counters.
 
   fast27_ae/run_ycsb.py --run-id ycsb_100g --db-root /path/on/the/ssd \
       --dbs base_100g/baseline:100,f2_100g/f2load:100 --workloads ac --duration 300 --cache-gib 5
@@ -50,7 +50,24 @@ def options(db, log, workload, duration, cache, num, key, value, dist):
     return dict(_options(db, log, workload, duration, cache, num, key, value, dist), **OVERRIDES)
 
 
+# MixGraph with the published ZippyDB fit (Cao et al., FAST '20). key_dist_a/b make it "prefix dist";
+# without them db_bench falls back to uniform keys. MixGraph writes, so the run is followed by a
+# compaction drain and the second stats dump is the one the metrics are read from.
+MIXGRAPH = dict(keyrange_dist_a=14.18, keyrange_dist_b=-2.917, keyrange_dist_c=0.0164,
+                keyrange_dist_d=-0.08082, keyrange_num=30,
+                key_dist_a=0.002312, key_dist_b=0.3467, value_k=0.2615,
+                value_sigma=25.45, iter_k=2.517, iter_sigma=14.236, mix_get_ratio=0.83,
+                mix_put_ratio=0.14, mix_seek_ratio=0.03, mix_max_value_size=1024,
+                sine_mix_rate=False)
+
+
 def _options(db, log, workload, duration, cache, num, key, value, dist):
+    if workload == 'mixgraph':
+        o = _options(db, log, 'workloadc', duration, cache, num, key, value, dist)
+        for k in [k for k in o if k.startswith('ycsb_')]:
+            del o[k]
+        o.update(MIXGRAPH, benchmarks='mixgraph,stats,waitforcompaction,stats,levelstats')
+        return o
     bench = workload + (',waitforcompaction' if FIXED_OPS else '') + ',stats,levelstats'
     return dict(BASE, num=num, key_size=key, value_size=value, db=str(db),
                 benchmarks=bench,
@@ -179,7 +196,7 @@ def main():
     p.add_argument('--out-root', default=str(REPO / 'fast27_ae' / 'results'))
     p.add_argument('--dbs', required=True,
                    help='comma-separated DB:GiB[:key:value], DB relative to --db-root (key/value default 24/1000)')
-    p.add_argument('--workloads', default='abcdef', help='YCSB workload letters')
+    p.add_argument('--workloads', default='abcdef', help='YCSB workload letters; m is MixGraph')
     p.add_argument('--duration', type=int, default=300, help='seconds per cell')
     p.add_argument('--cache-gib', type=int, default=50, help='block cache size')
     p.add_argument('--distribution', default=None, help='request distribution (default zipfian; latest for D)')
@@ -209,7 +226,7 @@ def main():
         if not src.exists():
             print(f'  missing: {src}', flush=True); continue
         for letter in a.workloads:
-            workload = 'workload' + letter
+            workload = 'mixgraph' if letter == 'm' else 'workload' + letter
             out = root / f'{name}__{workload}'
             if (out / 'result.json').exists():
                 results.append(json.loads((out / 'result.json').read_text()))

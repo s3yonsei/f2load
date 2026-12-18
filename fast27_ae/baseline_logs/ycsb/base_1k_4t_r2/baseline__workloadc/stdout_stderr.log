@@ -1,0 +1,1898 @@
+RocksDB:    version 10.10.1
+Date:       Tue Nov 17 06:42:12 2026
+CPU:        32 * Intel(R) Xeon(R) Gold 6426Y
+CPUCache:   38400 KB
+2026/11/17-06:42:42  ... thread 17: (784000,784000) ops and (26129.1,26129.1) ops/second in (30.004833,30.004833) seconds
+2026/11/17-06:42:42  ... thread 26: (788000,788000) ops and (26264.0,26264.0) ops/second in (30.003084,30.003084) seconds
+2026/11/17-06:42:42  ... thread 23: (785000,785000) ops and (26161.3,26161.3) ops/second in (30.006209,30.006209) seconds
+2026/11/17-06:42:42  ... thread 12: (785000,785000) ops and (26160.7,26160.7) ops/second in (30.006878,30.006878) seconds
+2026/11/17-06:42:42  ... thread 14: (787000,787000) ops and (26227.1,26227.1) ops/second in (30.007152,30.007152) seconds
+2026/11/17-06:42:42  ... thread 13: (786000,786000) ops and (26193.7,26193.7) ops/second in (30.007189,30.007189) seconds
+2026/11/17-06:42:42  ... thread 20: (785000,785000) ops and (26160.4,26160.4) ops/second in (30.007135,30.007135) seconds
+2026/11/17-06:42:42  ... thread 7: (785000,785000) ops and (26160.1,26160.1) ops/second in (30.007482,30.007482) seconds
+2026/11/17-06:42:42  ... thread 27: (787000,787000) ops and (26226.7,26226.7) ops/second in (30.007596,30.007596) seconds
+2026/11/17-06:42:42  ... thread 22: (787000,787000) ops and (26224.7,26224.7) ops/second in (30.009886,30.009886) seconds
+2026/11/17-06:42:42  ... thread 30: (789000,789000) ops and (26290.6,26290.6) ops/second in (30.010687,30.010687) seconds
+2026/11/17-06:42:42  ... thread 29: (787000,787000) ops and (26222.8,26222.8) ops/second in (30.012058,30.012058) seconds
+2026/11/17-06:42:42  ... thread 3: (783000,783000) ops and (26088.4,26088.4) ops/second in (30.013350,30.013350) seconds
+2026/11/17-06:42:42  ... thread 9: (787000,787000) ops and (26221.4,26221.4) ops/second in (30.013702,30.013702) seconds
+2026/11/17-06:42:42  ... thread 6: (784000,784000) ops and (26121.3,26121.3) ops/second in (30.013870,30.013870) seconds
+2026/11/17-06:42:42  ... thread 18: (789000,789000) ops and (26286.6,26286.6) ops/second in (30.015301,30.015301) seconds
+2026/11/17-06:42:42  ... thread 15: (785000,785000) ops and (26151.2,26151.2) ops/second in (30.017757,30.017757) seconds
+2026/11/17-06:42:42  ... thread 24: (788000,788000) ops and (26253.2,26253.2) ops/second in (30.015371,30.015371) seconds
+2026/11/17-06:42:42  ... thread 28: (781000,781000) ops and (26012.2,26012.2) ops/second in (30.024346,30.024346) seconds
+2026/11/17-06:42:42  ... thread 21: (784000,784000) ops and (26111.7,26111.7) ops/second in (30.024828,30.024828) seconds
+2026/11/17-06:42:42  ... thread 5: (785000,785000) ops and (26144.9,26144.9) ops/second in (30.025033,30.025033) seconds
+2026/11/17-06:42:42  ... thread 8: (784000,784000) ops and (26111.2,26111.2) ops/second in (30.025392,30.025392) seconds
+2026/11/17-06:42:42  ... thread 10: (787000,787000) ops and (26211.0,26211.0) ops/second in (30.025590,30.025590) seconds
+2026/11/17-06:42:42  ... thread 2: (783000,783000) ops and (26079.6,26079.6) ops/second in (30.023507,30.023507) seconds
+2026/11/17-06:42:42  ... thread 19: (788000,788000) ops and (26244.9,26244.9) ops/second in (30.024840,30.024840) seconds
+2026/11/17-06:42:42  ... thread 4: (785000,785000) ops and (26142.3,26142.3) ops/second in (30.028010,30.028010) seconds
+2026/11/17-06:42:42  ... thread 16: (785000,785000) ops and (26140.2,26140.2) ops/second in (30.030411,30.030411) seconds
+2026/11/17-06:42:42  ... thread 25: (783000,783000) ops and (26072.1,26072.1) ops/second in (30.032096,30.032096) seconds
+2026/11/17-06:42:42  ... thread 31: (785000,785000) ops and (26138.6,26138.6) ops/second in (30.032233,30.032233) seconds
+2026/11/17-06:42:42  ... thread 0: (791000,791000) ops and (26339.3,26339.3) ops/second in (30.031136,30.031136) seconds
+2026/11/17-06:42:42  ... thread 11: (786000,786000) ops and (26169.0,26169.0) ops/second in (30.035578,30.035578) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 33.9 total, 30.0 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 30
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 25429 Average: 77.8194  StdDev: 12.53
+Min: 61  Median: 70.8119  Max: 726
+Percentiles: P50: 70.81 P75: 87.13 P99: 109.56 P99.9: 221.70 P99.99: 552.85
+------------------------------------------------------
+(      51,      76 ]    16044  63.093%  63.093% #############
+(      76,     110 ]     9250  36.376%  99.469% #######
+(     110,     170 ]       96   0.378%  99.847% 
+(     170,     250 ]       21   0.083%  99.929% 
+(     250,     380 ]       12   0.047%  99.976% 
+(     380,     580 ]        4   0.016%  99.992% 
+(     580,     870 ]        2   0.008% 100.000% 
+
+** Level 2 read latency histogram (micros):
+Count: 77940 Average: 78.1314  StdDev: 19.02
+Min: 61  Median: 70.6826  Max: 1212
+Percentiles: P50: 70.68 P75: 86.87 P99: 109.57 P99.9: 313.78 P99.99: 812.09
+------------------------------------------------------
+(      51,      76 ]    49498  63.508%  63.508% #############
+(      76,     110 ]    28016  35.946%  99.453% #######
+(     110,     170 ]      284   0.364%  99.818% 
+(     170,     250 ]       41   0.053%  99.870% 
+(     250,     380 ]       47   0.060%  99.931% 
+(     380,     580 ]       31   0.040%  99.970% 
+(     580,     870 ]       19   0.024%  99.995% 
+(     870,    1300 ]        8   0.010% 100.005% 
+
+** Level 3 read latency histogram (micros):
+Count: 167864 Average: 80.1727  StdDev: 33.79
+Min: 61  Median: 71.0422  Max: 1451
+Percentiles: P50: 71.04 P75: 87.77 P99: 132.28 P99.9: 658.70 P99.99: 1130.04
+------------------------------------------------------
+(      51,      76 ]   104694  62.368%  62.368% ############
+(      76,     110 ]    61227  36.474%  98.843% #######
+(     110,     170 ]      712   0.424%  99.267% 
+(     170,     250 ]      268   0.160%  99.426% 
+(     250,     380 ]      480   0.286%  99.712% 
+(     380,     580 ]      269   0.160%  99.873% 
+(     580,     870 ]      170   0.101%  99.974% 
+(     870,    1300 ]       45   0.027% 100.001% 
+(    1300,    1900 ]        3   0.002% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 760628 Average: 83.1001  StdDev: 51.03
+Min: 61  Median: 71.3030  Max: 6010
+Percentiles: P50: 71.30 P75: 88.55 P99: 299.00 P99.9: 815.37 P99.99: 1191.59
+------------------------------------------------------
+(      51,      76 ]   468298  61.567%  61.567% ############
+(      76,     110 ]   276853  36.398%  97.965% #######
+(     110,     170 ]     4016   0.528%  98.493% 
+(     170,     250 ]     2090   0.275%  98.768% 
+(     250,     380 ]     4682   0.616%  99.384% 
+(     380,     580 ]     2603   0.342%  99.726% 
+(     580,     870 ]     1633   0.215%  99.940% 
+(     870,    1300 ]      504   0.066% 100.007% 
+(    1300,    1900 ]       31   0.004% 100.011% 
+(    1900,    2900 ]        3   0.000% 100.011% 
+(    2900,    4400 ]        2   0.000% 100.011% 
+(    4400,    6600 ]        2   0.000% 100.012% 
+
+** Level 5 read latency histogram (micros):
+Count: 6186809 Average: 86.9403  StdDev: 83.19
+Min: 61  Median: 70.4000  Max: 5956
+Percentiles: P50: 70.40 P75: 86.70 P99: 222.59 P99.9: 625.01 P99.99: 676.07
+------------------------------------------------------
+(      51,      76 ]  3986351  64.433%  64.433% #############
+(      76,     110 ]  2077669  33.582%  98.015% #######
+(     110,     170 ]    48828   0.789%  98.805% 
+(     170,     250 ]    18396   0.297%  99.102% 
+(     250,     380 ]    20716   0.335%  99.437% 
+(     380,     580 ]    23754   0.384%  99.821% 
+(     580,     870 ]    31624   0.511% 100.332% 
+(     870,    1300 ]    21675   0.350% 100.682% 
+(    1300,    1900 ]     2224   0.036% 100.718% 
+(    1900,    2900 ]       33   0.001% 100.719% 
+(    2900,    4400 ]        5   0.000% 100.719% 
+(    4400,    6600 ]        7   0.000% 100.719% 
+
+
+** DB Stats **
+Uptime(secs): 33.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:42:42  ... thread 1: (787000,787000) ops and (26202.1,26202.1) ops/second in (30.035783,30.035783) seconds
+2026/11/17-06:43:12  ... thread 13: (948000,1734000) ops and (31595.8,28894.6) ops/second in (30.004024,60.011213) seconds
+2026/11/17-06:43:12  ... thread 22: (953000,1740000) ops and (31765.0,28994.4) ops/second in (30.001620,60.011506) seconds
+2026/11/17-06:43:12  ... thread 17: (949000,1733000) ops and (31622.6,28876.1) ops/second in (30.010170,60.015003) seconds
+2026/11/17-06:43:12  ... thread 26: (951000,1739000) ops and (31687.8,28976.3) ops/second in (30.011573,60.014657) seconds
+2026/11/17-06:43:12  ... thread 9: (952000,1739000) ops and (31727.2,28973.9) ops/second in (30.005761,60.019463) seconds
+2026/11/17-06:43:12  ... thread 20: (950000,1735000) ops and (31651.8,28906.5) ops/second in (30.014064,60.021199) seconds
+2026/11/17-06:43:12  ... thread 23: (949000,1734000) ops and (31615.5,28888.9) ops/second in (30.016878,60.023087) seconds
+2026/11/17-06:43:12  ... thread 6: (947000,1731000) ops and (31555.6,28838.3) ops/second in (30.010529,60.024399) seconds
+2026/11/17-06:43:12  ... thread 27: (956000,1743000) ops and (31848.0,29037.8) ops/second in (30.017588,60.025184) seconds
+2026/11/17-06:43:12  ... thread 3: (947000,1730000) ops and (31551.3,28819.9) ops/second in (30.014648,60.027998) seconds
+2026/11/17-06:43:12  ... thread 30: (954000,1743000) ops and (31780.2,29035.8) ops/second in (30.018703,60.029390) seconds
+2026/11/17-06:43:12  ... thread 12: (950000,1735000) ops and (31640.9,28901.6) ops/second in (30.024401,60.031279) seconds
+2026/11/17-06:43:12  ... thread 21: (948000,1732000) ops and (31592.6,28851.3) ops/second in (30.007041,60.031869) seconds
+2026/11/17-06:43:12  ... thread 28: (947000,1728000) ops and (31558.4,28784.5) ops/second in (30.007892,60.032238) seconds
+2026/11/17-06:43:12  ... thread 15: (950000,1735000) ops and (31650.2,28900.6) ops/second in (30.015574,60.033331) seconds
+2026/11/17-06:43:12  ... thread 5: (951000,1736000) ops and (31690.0,28916.7) ops/second in (30.009470,60.034503) seconds
+2026/11/17-06:43:12  ... thread 18: (954000,1743000) ops and (31778.8,29032.9) ops/second in (30.020042,60.035343) seconds
+2026/11/17-06:43:12  ... thread 29: (954000,1741000) ops and (31774.6,28999.3) ops/second in (30.023957,60.036015) seconds
+2026/11/17-06:43:12  ... thread 0: (954000,1745000) ops and (31796.9,29066.9) ops/second in (30.002887,60.034023) seconds
+2026/11/17-06:43:12  ... thread 14: (953000,1740000) ops and (31734.1,28981.7) ops/second in (30.030823,60.037975) seconds
+2026/11/17-06:43:12  ... thread 7: (951000,1736000) ops and (31667.5,28914.9) ops/second in (30.030784,60.038266) seconds
+2026/11/17-06:43:12  ... thread 11: (951000,1737000) ops and (31697.0,28931.5) ops/second in (30.002828,60.038406) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 63.9 total, 60.0 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 60
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 36640 Average: 77.7105  StdDev: 11.28
+Min: 61  Median: 70.7772  Max: 726
+Percentiles: P50: 70.78 P75: 87.03 P99: 109.46 P99.9: 171.37 P99.99: 396.80
+------------------------------------------------------
+(      51,      76 ]    23158  63.204%  63.204% #############
+(      76,     110 ]    13326  36.370%  99.574% #######
+(     110,     170 ]      119   0.325%  99.899% 
+(     170,     250 ]       21   0.057%  99.956% 
+(     250,     380 ]       12   0.033%  99.989% 
+(     380,     580 ]        4   0.011% 100.000% 
+(     580,     870 ]        2   0.005% 100.005% 
+
+** Level 2 read latency histogram (micros):
+Count: 141579 Average: 77.8557  StdDev: 15.02
+Min: 61  Median: 70.6872  Max: 1212
+Percentiles: P50: 70.69 P75: 86.83 P99: 109.43 P99.9: 169.92 P99.99: 699.70
+------------------------------------------------------
+(      51,      76 ]    89893  63.493%  63.493% #############
+(      76,     110 ]    51127  36.112%  99.605% #######
+(     110,     170 ]      418   0.295%  99.900% 
+(     170,     250 ]       41   0.029%  99.929% 
+(     250,     380 ]       47   0.033%  99.963% 
+(     380,     580 ]       31   0.022%  99.984% 
+(     580,     870 ]       19   0.013%  99.998% 
+(     870,    1300 ]        8   0.006% 100.004% 
+
+** Level 3 read latency histogram (micros):
+Count: 332210 Average: 78.9439  StdDev: 25.54
+Min: 61  Median: 70.9026  Max: 3925
+Percentiles: P50: 70.90 P75: 87.36 P99: 109.72 P99.9: 490.96 P99.99: 953.89
+------------------------------------------------------
+(      51,      76 ]   208647  62.806%  62.806% #############
+(      76,     110 ]   121239  36.495%  99.300% #######
+(     110,     170 ]     1093   0.329%  99.629% 
+(     170,     250 ]      269   0.081%  99.710% 
+(     250,     380 ]      480   0.144%  99.855% 
+(     380,     580 ]      270   0.081%  99.936% 
+(     580,     870 ]      170   0.051%  99.987% 
+(     870,    1300 ]       45   0.014% 100.001% 
+(    1300,    1900 ]        3   0.001% 100.002% 
+(    2900,    4400 ]        1   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 1525303 Average: 80.4389  StdDev: 36.88
+Min: 61  Median: 71.1055  Max: 6010
+Percentiles: P50: 71.11 P75: 87.89 P99: 130.80 P99.9: 664.12 P99.99: 1052.13
+------------------------------------------------------
+(      51,      76 ]   948312  62.172%  62.172% ############
+(      76,     110 ]   559682  36.693%  98.865% #######
+(     110,     170 ]     5930   0.389%  99.254% 
+(     170,     250 ]     2095   0.137%  99.391% 
+(     250,     380 ]     4682   0.307%  99.698% 
+(     380,     580 ]     2603   0.171%  99.869% 
+(     580,     870 ]     1633   0.107%  99.976% 
+(     870,    1300 ]      504   0.033% 100.009% 
+(    1300,    1900 ]       31   0.002% 100.011% 
+(    1900,    2900 ]        3   0.000% 100.011% 
+(    2900,    4400 ]        3   0.000% 100.011% 
+(    4400,    6600 ]        3   0.000% 100.012% 
+
+** Level 5 read latency histogram (micros):
+Count: 12391370 Average: 81.9483  StdDev: 59.37
+Min: 60  Median: 70.1775  Max: 5956
+Percentiles: P50: 70.18 P75: 85.85 P99: 109.94 P99.9: 263.08 P99.99: 333.05
+------------------------------------------------------
+(      51,      76 ]  8076747  65.180%  65.180% #############
+(      76,     110 ]  4198442  33.882%  99.062% #######
+(     110,     170 ]    83252   0.672%  99.734% 
+(     170,     250 ]    18453   0.149%  99.883% 
+(     250,     380 ]    20719   0.167% 100.050% 
+(     380,     580 ]    23755   0.192% 100.242% 
+(     580,     870 ]    31624   0.255% 100.497% 
+(     870,    1300 ]    21675   0.175% 100.672% 
+(    1300,    1900 ]     2224   0.018% 100.690% 
+(    1900,    2900 ]       33   0.000% 100.690% 
+(    2900,    4400 ]       12   0.000% 100.691% 
+(    4400,    6600 ]        9   0.000% 100.691% 
+
+
+** DB Stats **
+Uptime(secs): 63.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:43:12  ... thread 8: (950000,1734000) ops and (31652.3,28881.2) ops/second in (30.013577,60.038969) seconds
+2026/11/17-06:43:12  ... thread 31: (950000,1735000) ops and (31658.3,28897.3) ops/second in (30.007965,60.040198) seconds
+2026/11/17-06:43:12  ... thread 19: (954000,1742000) ops and (31785.8,29014.8) ops/second in (30.013391,60.038231) seconds
+2026/11/17-06:43:12  ... thread 4: (953000,1738000) ops and (31750.5,28945.8) ops/second in (30.015237,60.043247) seconds
+2026/11/17-06:43:12  ... thread 16: (950000,1735000) ops and (31652.1,28895.4) ops/second in (30.013826,60.044237) seconds
+2026/11/17-06:43:12  ... thread 2: (950000,1733000) ops and (31645.7,28862.5) ops/second in (30.019837,60.043344) seconds
+2026/11/17-06:43:12  ... thread 24: (955000,1743000) ops and (31802.8,29028.6) ops/second in (30.028843,60.044214) seconds
+2026/11/17-06:43:12  ... thread 10: (951000,1738000) ops and (31675.1,28943.0) ops/second in (30.023574,60.049164) seconds
+2026/11/17-06:43:12  ... thread 25: (951000,1734000) ops and (31673.1,28872.3) ops/second in (30.025521,60.057617) seconds
+2026/11/17-06:43:12  ... thread 1: (954000,1741000) ops and (31771.4,28986.3) ops/second in (30.026975,60.062758) seconds
+2026/11/17-06:43:42  ... thread 26: (985000,2724000) ops and (32831.5,30261.2) ops/second in (30.001660,90.016317) seconds
+2026/11/17-06:43:42  ... thread 22: (984000,2724000) ops and (32783.5,30257.7) ops/second in (30.015055,90.026561) seconds
+2026/11/17-06:43:42  ... thread 17: (980000,2713000) ops and (32650.5,30134.4) ops/second in (30.014875,90.029878) seconds
+2026/11/17-06:43:42  ... thread 6: (981000,2712000) ops and (32693.0,30123.0) ops/second in (30.006455,90.030854) seconds
+2026/11/17-06:43:42  ... thread 3: (981000,2711000) ops and (32692.5,30110.5) ops/second in (30.006892,90.034890) seconds
+2026/11/17-06:43:42  ... thread 30: (989000,2732000) ops and (32960.7,30343.8) ops/second in (30.005453,90.034843) seconds
+2026/11/17-06:43:42  ... thread 27: (988000,2731000) ops and (32921.1,30332.2) ops/second in (30.011184,90.036368) seconds
+2026/11/17-06:43:42  ... thread 23: (985000,2719000) ops and (32818.4,30198.8) ops/second in (30.013652,90.036739) seconds
+2026/11/17-06:43:42  ... thread 13: (984000,2718000) ops and (32768.9,30186.7) ops/second in (30.028515,90.039728) seconds
+2026/11/17-06:43:42  ... thread 0: (987000,2732000) ops and (32897.1,30343.2) ops/second in (30.002642,90.036665) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 93.9 total, 90.0 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 90
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 42066 Average: 77.7100  StdDev: 10.88
+Min: 61  Median: 70.7872  Max: 726
+Percentiles: P50: 70.79 P75: 87.04 P99: 109.45 P99.9: 167.75 P99.99: 377.76
+------------------------------------------------------
+(      51,      76 ]    26574  63.172%  63.172% #############
+(      76,     110 ]    15320  36.419%  99.591% #######
+(     110,     170 ]      135   0.321%  99.912% 
+(     170,     250 ]       21   0.050%  99.962% 
+(     250,     380 ]       12   0.029%  99.990% 
+(     380,     580 ]        4   0.010% 100.000% 
+(     580,     870 ]        2   0.005% 100.005% 
+
+** Level 2 read latency histogram (micros):
+Count: 192988 Average: 77.8046  StdDev: 13.46
+Min: 61  Median: 70.7133  Max: 1212
+Percentiles: P50: 70.71 P75: 86.88 P99: 109.39 P99.9: 164.05 P99.99: 590.70
+------------------------------------------------------
+(      51,      76 ]   122372  63.409%  63.409% #############
+(      76,     110 ]    69933  36.237%  99.646% #######
+(     110,     170 ]      544   0.282%  99.928% 
+(     170,     250 ]       41   0.021%  99.949% 
+(     250,     380 ]       47   0.024%  99.974% 
+(     380,     580 ]       31   0.016%  99.990% 
+(     580,     870 ]       19   0.010%  99.999% 
+(     870,    1300 ]        8   0.004% 100.004% 
+
+** Level 3 read latency histogram (micros):
+Count: 485185 Average: 78.5655  StdDev: 21.58
+Min: 61  Median: 70.8910  Max: 3925
+Percentiles: P50: 70.89 P75: 87.29 P99: 109.58 P99.9: 378.32 P99.99: 853.76
+------------------------------------------------------
+(      51,      76 ]   304903  62.843%  62.843% #############
+(      76,     110 ]   177612  36.607%  99.450% #######
+(     110,     170 ]     1439   0.297%  99.746% 
+(     170,     250 ]      272   0.056%  99.802% 
+(     250,     380 ]      480   0.099%  99.901% 
+(     380,     580 ]      270   0.056%  99.957% 
+(     580,     870 ]      170   0.035%  99.992% 
+(     870,    1300 ]       45   0.009% 100.001% 
+(    1300,    1900 ]        3   0.001% 100.002% 
+(    2900,    4400 ]        1   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 2251716 Average: 79.5930  StdDev: 30.88
+Min: 61  Median: 71.0614  Max: 6010
+Percentiles: P50: 71.06 P75: 87.71 P99: 109.85 P99.9: 554.06 P99.99: 917.63
+------------------------------------------------------
+(      51,      76 ]  1403016  62.309%  62.309% ############
+(      76,     110 ]   829830  36.853%  99.162% #######
+(     110,     170 ]     7571   0.336%  99.498% 
+(     170,     250 ]     2098   0.093%  99.591% 
+(     250,     380 ]     4683   0.208%  99.799% 
+(     380,     580 ]     2604   0.116%  99.915% 
+(     580,     870 ]     1633   0.073%  99.988% 
+(     870,    1300 ]      504   0.022% 100.010% 
+(    1300,    1900 ]       31   0.001% 100.011% 
+(    1900,    2900 ]        3   0.000% 100.011% 
+(    2900,    4400 ]        5   0.000% 100.012% 
+(    4400,    6600 ]        3   0.000% 100.012% 
+
+** Level 5 read latency histogram (micros):
+Count: 18312809 Average: 80.3533  StdDev: 49.18
+Min: 60  Median: 70.1291  Max: 5956
+Percentiles: P50: 70.13 P75: 85.64 P99: 109.61 P99.9: 158.16 P99.99: 166.70
+------------------------------------------------------
+(      51,      76 ] 11966622  65.346%  65.346% #############
+(      76,     110 ]  6234828  34.046%  99.392% #######
+(     110,     170 ]   115911   0.633% 100.025% 
+(     170,     250 ]    18516   0.101% 100.126% 
+(     250,     380 ]    20724   0.113% 100.239% 
+(     380,     580 ]    23756   0.130% 100.369% 
+(     580,     870 ]    31624   0.173% 100.542% 
+(     870,    1300 ]    21675   0.118% 100.660% 
+(    1300,    1900 ]     2224   0.012% 100.672% 
+(    1900,    2900 ]       33   0.000% 100.672% 
+(    2900,    4400 ]       21   0.000% 100.672% 
+(    4400,    6600 ]        9   0.000% 100.672% 
+
+
+** DB Stats **
+Uptime(secs): 93.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:43:42  ... thread 7: (987000,2723000) ops and (32894.0,30240.9) ops/second in (30.005452,90.043718) seconds
+2026/11/17-06:43:42  ... thread 15: (983000,2718000) ops and (32752.9,30184.6) ops/second in (30.012612,90.045943) seconds
+2026/11/17-06:43:42  ... thread 20: (982000,2717000) ops and (32706.0,30173.4) ops/second in (30.025070,90.046269) seconds
+2026/11/17-06:43:42  ... thread 28: (981000,2709000) ops and (32683.7,30084.2) ops/second in (30.014917,90.047155) seconds
+2026/11/17-06:43:42  ... thread 9: (987000,2726000) ops and (32869.4,30273.0) ops/second in (30.027893,90.047356) seconds
+2026/11/17-06:43:42  ... thread 14: (989000,2729000) ops and (32955.1,30305.9) ops/second in (30.010493,90.048468) seconds
+2026/11/17-06:43:42  ... thread 5: (982000,2718000) ops and (32718.0,30183.7) ops/second in (30.014070,90.048573) seconds
+2026/11/17-06:43:42  ... thread 29: (987000,2728000) ops and (32885.8,30294.6) ops/second in (30.012923,90.048938) seconds
+2026/11/17-06:43:42  ... thread 18: (985000,2728000) ops and (32814.9,30293.5) ops/second in (30.016840,90.052183) seconds
+2026/11/17-06:43:42  ... thread 4: (985000,2723000) ops and (32822.4,30237.7) ops/second in (30.010005,90.053252) seconds
+2026/11/17-06:43:42  ... thread 21: (981000,2713000) ops and (32676.5,30126.6) ops/second in (30.021567,90.053436) seconds
+2026/11/17-06:43:42  ... thread 24: (986000,2729000) ops and (32854.9,30303.7) ops/second in (30.010735,90.054949) seconds
+2026/11/17-06:43:42  ... thread 12: (989000,2724000) ops and (32937.9,30247.4) ops/second in (30.026197,90.057476) seconds
+2026/11/17-06:43:42  ... thread 2: (985000,2718000) ops and (32820.3,30181.5) ops/second in (30.011958,90.055302) seconds
+2026/11/17-06:43:42  ... thread 8: (983000,2717000) ops and (32745.6,30169.3) ops/second in (30.019334,90.058303) seconds
+2026/11/17-06:43:42  ... thread 31: (984000,2719000) ops and (32778.3,30191.0) ops/second in (30.019880,90.060078) seconds
+2026/11/17-06:43:42  ... thread 11: (984000,2721000) ops and (32775.2,30212.8) ops/second in (30.022667,90.061073) seconds
+2026/11/17-06:43:42  ... thread 19: (987000,2729000) ops and (32876.7,30302.2) ops/second in (30.021305,90.059536) seconds
+2026/11/17-06:43:42  ... thread 16: (983000,2718000) ops and (32746.4,30178.9) ops/second in (30.018561,90.062798) seconds
+2026/11/17-06:43:42  ... thread 10: (982000,2720000) ops and (32713.2,30199.5) ops/second in (30.018508,90.067672) seconds
+2026/11/17-06:43:42  ... thread 25: (981000,2715000) ops and (32678.6,30140.8) ops/second in (30.019636,90.077253) seconds
+2026/11/17-06:43:42  ... thread 1: (990000,2731000) ops and (32975.5,30315.8) ops/second in (30.022325,90.085083) seconds
+2026/11/17-06:44:12  ... thread 26: (1043000,3767000) ops and (34752.8,31384.3) ops/second in (30.011969,120.028286) seconds
+2026/11/17-06:44:12  ... thread 3: (1037000,3748000) ops and (34556.7,31222.0) ops/second in (30.008638,120.043528) seconds
+2026/11/17-06:44:12  ... thread 0: (1046000,3778000) ops and (34858.0,31471.8) ops/second in (30.007448,120.044113) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 123.9 total, 120.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 120
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 45162 Average: 77.7051  StdDev: 10.68
+Min: 61  Median: 70.8009  Max: 726
+Percentiles: P50: 70.80 P75: 87.06 P99: 109.43 P99.9: 166.48 P99.99: 374.41
+------------------------------------------------------
+(      51,      76 ]    28510  63.128%  63.128% #############
+(      76,     110 ]    16476  36.482%  99.610% #######
+(     110,     170 ]      139   0.308%  99.918% 
+(     170,     250 ]       21   0.046%  99.965% 
+(     250,     380 ]       12   0.027%  99.991% 
+(     380,     580 ]        4   0.009% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 237722 Average: 77.7791  StdDev: 12.59
+Min: 61  Median: 70.7223  Max: 1212
+Percentiles: P50: 70.72 P75: 86.89 P99: 109.37 P99.9: 160.84 P99.99: 549.21
+------------------------------------------------------
+(      51,      76 ]   150668  63.380%  63.380% #############
+(      76,     110 ]    86268  36.289%  99.669% #######
+(     110,     170 ]      647   0.272%  99.942% 
+(     170,     250 ]       41   0.017%  99.959% 
+(     250,     380 ]       48   0.020%  99.979% 
+(     380,     580 ]       31   0.013%  99.992% 
+(     580,     870 ]       19   0.008% 100.000% 
+(     870,    1300 ]        8   0.003% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 633136 Average: 78.3836  StdDev: 19.76
+Min: 61  Median: 70.8911  Max: 3925
+Percentiles: P50: 70.89 P75: 87.27 P99: 109.51 P99.9: 338.25 P99.99: 828.52
+------------------------------------------------------
+(      51,      76 ]   397877  62.842%  62.842% #############
+(      76,     110 ]   232287  36.688%  99.531% #######
+(     110,     170 ]     1741   0.275%  99.806% 
+(     170,     250 ]      272   0.043%  99.849% 
+(     250,     380 ]      480   0.076%  99.924% 
+(     380,     580 ]      270   0.043%  99.967% 
+(     580,     870 ]      170   0.027%  99.994% 
+(     870,    1300 ]       45   0.007% 100.001% 
+(    1300,    1900 ]        3   0.000% 100.001% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 2973539 Average: 79.1672  StdDev: 27.24
+Min: 61  Median: 71.0414  Max: 6010
+Percentiles: P50: 71.04 P75: 87.62 P99: 109.71 P99.9: 493.63 P99.99: 855.55
+------------------------------------------------------
+(      51,      76 ]  1854621  62.371%  62.371% ############
+(      76,     110 ]  1098429  36.940%  99.311% #######
+(     110,     170 ]     9250   0.311%  99.622% 
+(     170,     250 ]     2103   0.071%  99.693% 
+(     250,     380 ]     4683   0.157%  99.850% 
+(     380,     580 ]     2604   0.088%  99.938% 
+(     580,     870 ]     1633   0.055%  99.993% 
+(     870,    1300 ]      504   0.017% 100.010% 
+(    1300,    1900 ]       31   0.001% 100.011% 
+(    1900,    2900 ]        3   0.000% 100.011% 
+(    2900,    4400 ]        6   0.000% 100.011% 
+(    4400,    6600 ]        3   0.000% 100.011% 
+
+** Level 5 read latency histogram (micros):
+Count: 24220380 Average: 79.5474  StdDev: 43.06
+Min: 60  Median: 70.1138  Max: 5956
+Percentiles: P50: 70.11 P75: 85.56 P99: 109.45 P99.9: 143.82 P99.99: 152.64
+------------------------------------------------------
+(      51,      76 ] 15839558  65.398%  65.398% #############
+(      76,     110 ]  8272978  34.157%  99.555% #######
+(     110,     170 ]   148357   0.613% 100.167% 
+(     170,     250 ]    18570   0.077% 100.244% 
+(     250,     380 ]    20735   0.086% 100.330% 
+(     380,     580 ]    23757   0.098% 100.428% 
+(     580,     870 ]    31624   0.131% 100.558% 
+(     870,    1300 ]    21675   0.089% 100.648% 
+(    1300,    1900 ]     2224   0.009% 100.657% 
+(    1900,    2900 ]       33   0.000% 100.657% 
+(    2900,    4400 ]       32   0.000% 100.657% 
+(    4400,    6600 ]        9   0.000% 100.657% 
+
+
+** DB Stats **
+Uptime(secs): 123.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:44:12  ... thread 22: (1043000,3767000) ops and (34740.8,31378.9) ops/second in (30.022355,120.048916) seconds
+2026/11/17-06:44:12  ... thread 13: (1039000,3757000) ops and (34621.9,31295.4) ops/second in (30.009904,120.049632) seconds
+2026/11/17-06:44:12  ... thread 9: (1043000,3769000) ops and (34762.9,31395.1) ops/second in (30.003231,120.050587) seconds
+2026/11/17-06:44:12  ... thread 27: (1042000,3773000) ops and (34713.4,31427.6) ops/second in (30.017223,120.053591) seconds
+2026/11/17-06:44:12  ... thread 23: (1044000,3763000) ops and (34780.4,31344.3) ops/second in (30.016882,120.053621) seconds
+2026/11/17-06:44:12  ... thread 6: (1037000,3749000) ops and (34540.3,31227.7) ops/second in (30.022864,120.053718) seconds
+2026/11/17-06:44:12  ... thread 21: (1040000,3753000) ops and (34662.0,31260.0) ops/second in (30.004019,120.057455) seconds
+2026/11/17-06:44:12  ... thread 30: (1046000,3778000) ops and (34838.9,31467.9) ops/second in (30.023917,120.058760) seconds
+2026/11/17-06:44:12  ... thread 12: (1043000,3767000) ops and (34764.5,31376.1) ops/second in (30.001875,120.059351) seconds
+2026/11/17-06:44:12  ... thread 17: (1042000,3755000) ops and (34698.6,31276.1) ops/second in (30.030031,120.059909) seconds
+2026/11/17-06:44:12  ... thread 8: (1040000,3757000) ops and (34663.3,31292.4) ops/second in (30.002941,120.061244) seconds
+2026/11/17-06:44:12  ... thread 5: (1037000,3755000) ops and (34548.7,31274.9) ops/second in (30.015633,120.064206) seconds
+2026/11/17-06:44:12  ... thread 20: (1043000,3760000) ops and (34744.4,31316.2) ops/second in (30.019261,120.065530) seconds
+2026/11/17-06:44:12  ... thread 29: (1043000,3771000) ops and (34746.4,31407.6) ops/second in (30.017483,120.066421) seconds
+2026/11/17-06:44:12  ... thread 7: (1042000,3765000) ops and (34705.7,31357.3) ops/second in (30.023896,120.067614) seconds
+2026/11/17-06:44:12  ... thread 24: (1044000,3773000) ops and (34785.7,31424.0) ops/second in (30.012352,120.067301) seconds
+2026/11/17-06:44:12  ... thread 18: (1044000,3772000) ops and (34778.5,31414.8) ops/second in (30.018509,120.070692) seconds
+2026/11/17-06:44:12  ... thread 15: (1041000,3759000) ops and (34671.2,31306.5) ops/second in (30.024895,120.070838) seconds
+2026/11/17-06:44:12  ... thread 28: (1038000,3747000) ops and (34571.8,31206.4) ops/second in (30.024450,120.071605) seconds
+2026/11/17-06:44:12  ... thread 11: (1042000,3763000) ops and (34720.5,31339.5) ops/second in (30.011060,120.072133) seconds
+2026/11/17-06:44:12  ... thread 14: (1046000,3775000) ops and (34838.3,31439.2) ops/second in (30.024450,120.072918) seconds
+2026/11/17-06:44:12  ... thread 2: (1043000,3761000) ops and (34745.6,31322.5) ops/second in (30.018149,120.073451) seconds
+2026/11/17-06:44:12  ... thread 4: (1042000,3765000) ops and (34703.2,31354.3) ops/second in (30.026007,120.079259) seconds
+2026/11/17-06:44:12  ... thread 16: (1040000,3758000) ops and (34647.0,31295.8) ops/second in (30.017029,120.079827) seconds
+2026/11/17-06:44:12  ... thread 19: (1045000,3774000) ops and (34808.8,31428.9) ops/second in (30.021127,120.080663) seconds
+2026/11/17-06:44:12  ... thread 31: (1043000,3762000) ops and (34736.6,31327.5) ops/second in (30.025978,120.086056) seconds
+2026/11/17-06:44:12  ... thread 10: (1041000,3761000) ops and (34672.5,31317.8) ops/second in (30.023790,120.091462) seconds
+2026/11/17-06:44:12  ... thread 25: (1041000,3756000) ops and (34680.9,31275.6) ops/second in (30.016553,120.093806) seconds
+2026/11/17-06:44:12  ... thread 1: (1050000,3781000) ops and (34978.7,31481.2) ops/second in (30.018285,120.103368) seconds
+2026/11/17-06:44:42  ... thread 26: (1010000,4777000) ops and (33658.5,31839.1) ops/second in (30.007311,150.035597) seconds
+2026/11/17-06:44:42  ... thread 3: (1006000,4754000) ops and (33524.4,31682.5) ops/second in (30.007962,150.051490) seconds
+2026/11/17-06:44:42  ... thread 0: (1011000,4789000) ops and (33693.2,31916.0) ops/second in (30.006099,150.050212) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 153.9 total, 150.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 150
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 46956 Average: 77.7253  StdDev: 10.59
+Min: 61  Median: 70.8421  Max: 726
+Percentiles: P50: 70.84 P75: 87.14 P99: 109.43 P99.9: 165.82 P99.99: 372.46
+------------------------------------------------------
+(      51,      76 ]    29581  62.997%  62.997% #############
+(      76,     110 ]    17195  36.619%  99.617% #######
+(     110,     170 ]      143   0.305%  99.921% 
+(     170,     250 ]       21   0.045%  99.966% 
+(     250,     380 ]       12   0.026%  99.991% 
+(     380,     580 ]        4   0.009% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 273409 Average: 77.7734  StdDev: 12.06
+Min: 61  Median: 70.7420  Max: 1212
+Percentiles: P50: 70.74 P75: 86.92 P99: 109.36 P99.9: 158.78 P99.99: 519.74
+------------------------------------------------------
+(      51,      76 ]   173114  63.317%  63.317% #############
+(      76,     110 ]    99433  36.368%  99.685% #######
+(     110,     170 ]      724   0.265%  99.950% 
+(     170,     250 ]       41   0.015%  99.965% 
+(     250,     380 ]       48   0.018%  99.982% 
+(     380,     580 ]       31   0.011%  99.993% 
+(     580,     870 ]       19   0.007% 100.000% 
+(     870,    1300 ]        8   0.003% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 766459 Average: 78.2813  StdDev: 18.24
+Min: 60  Median: 70.9002  Max: 3925
+Percentiles: P50: 70.90 P75: 87.27 P99: 109.47 P99.9: 301.60 P99.99: 802.37
+------------------------------------------------------
+(      51,      76 ]   481439  62.813%  62.813% #############
+(      76,     110 ]   281757  36.761%  99.574% #######
+(     110,     170 ]     2032   0.265%  99.839% 
+(     170,     250 ]      274   0.036%  99.875% 
+(     250,     380 ]      480   0.063%  99.938% 
+(     380,     580 ]      270   0.035%  99.973% 
+(     580,     870 ]      170   0.022%  99.995% 
+(     870,    1300 ]       45   0.006% 100.001% 
+(    1300,    1900 ]        3   0.000% 100.001% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 3638640 Average: 78.9312  StdDev: 25.20
+Min: 61  Median: 71.0342  Max: 6010
+Percentiles: P50: 71.03 P75: 87.58 P99: 109.63 P99.9: 437.63 P99.99: 832.38
+------------------------------------------------------
+(      51,      76 ]  2270265  62.393%  62.393% ############
+(      76,     110 ]  1346474  37.005%  99.398% #######
+(     110,     170 ]    10722   0.295%  99.693% 
+(     170,     250 ]     2108   0.058%  99.751% 
+(     250,     380 ]     4683   0.129%  99.879% 
+(     380,     580 ]     2604   0.072%  99.951% 
+(     580,     870 ]     1633   0.045%  99.996% 
+(     870,    1300 ]      504   0.014% 100.010% 
+(    1300,    1900 ]       31   0.001% 100.011% 
+(    1900,    2900 ]        3   0.000% 100.011% 
+(    2900,    4400 ]       10   0.000% 100.011% 
+(    4400,    6600 ]        3   0.000% 100.011% 
+
+** Level 5 read latency histogram (micros):
+Count: 29673671 Average: 79.0919  StdDev: 39.12
+Min: 60  Median: 70.1104  Max: 5956
+Percentiles: P50: 70.11 P75: 85.52 P99: 109.36 P99.9: 135.62 P99.99: 144.62
+------------------------------------------------------
+(      51,      76 ] 19409349  65.409%  65.409% #############
+(      76,     110 ] 10158611  34.234%  99.644% #######
+(     110,     170 ]   178052   0.600% 100.244% 
+(     170,     250 ]    18622   0.063% 100.307% 
+(     250,     380 ]    20743   0.070% 100.376% 
+(     380,     580 ]    23759   0.080% 100.457% 
+(     580,     870 ]    31624   0.107% 100.563% 
+(     870,    1300 ]    21675   0.073% 100.636% 
+(    1300,    1900 ]     2224   0.007% 100.644% 
+(    1900,    2900 ]       33   0.000% 100.644% 
+(    2900,    4400 ]       40   0.000% 100.644% 
+(    4400,    6600 ]       10   0.000% 100.644% 
+
+
+** DB Stats **
+Uptime(secs): 153.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:44:42  ... thread 13: (1005000,4762000) ops and (33489.0,31734.1) ops/second in (30.009821,150.059453) seconds
+2026/11/17-06:44:42  ... thread 9: (1011000,4780000) ops and (33688.5,31853.8) ops/second in (30.010233,150.060820) seconds
+2026/11/17-06:44:42  ... thread 23: (1007000,4770000) ops and (33554.4,31786.3) ops/second in (30.010947,150.064568) seconds
+2026/11/17-06:44:42  ... thread 22: (1008000,4775000) ops and (33581.8,31819.5) ops/second in (30.016225,150.065141) seconds
+2026/11/17-06:44:42  ... thread 27: (1011000,4784000) ops and (33685.1,31879.1) ops/second in (30.013265,150.066856) seconds
+2026/11/17-06:44:42  ... thread 8: (1007000,4764000) ops and (33553.5,31744.6) ops/second in (30.011760,150.073004) seconds
+2026/11/17-06:44:42  ... thread 17: (1008000,4763000) ops and (33583.9,31737.6) ops/second in (30.014380,150.074289) seconds
+2026/11/17-06:44:42  ... thread 5: (1005000,4760000) ops and (33487.5,31717.4) ops/second in (30.011230,150.075436) seconds
+2026/11/17-06:44:42  ... thread 18: (1008000,4780000) ops and (33594.4,31850.6) ops/second in (30.005007,150.075699) seconds
+2026/11/17-06:44:42  ... thread 6: (1003000,4752000) ops and (33407.7,31663.8) ops/second in (30.023055,150.076773) seconds
+2026/11/17-06:44:42  ... thread 21: (1003000,4756000) ops and (33410.8,31690.2) ops/second in (30.020271,150.077726) seconds
+2026/11/17-06:44:42  ... thread 15: (1004000,4763000) ops and (33458.5,31736.8) ops/second in (30.007296,150.078134) seconds
+2026/11/17-06:44:42  ... thread 12: (1010000,4777000) ops and (33644.7,31829.9) ops/second in (30.019556,150.078907) seconds
+2026/11/17-06:44:42  ... thread 30: (1015000,4793000) ops and (33809.2,31936.3) ops/second in (30.021433,150.080193) seconds
+2026/11/17-06:44:42  ... thread 16: (1007000,4765000) ops and (33564.7,31749.4) ops/second in (30.001746,150.081573) seconds
+2026/11/17-06:44:42  ... thread 4: (1010000,4775000) ops and (33663.9,31816.0) ops/second in (30.002473,150.081732) seconds
+2026/11/17-06:44:42  ... thread 28: (1004000,4751000) ops and (33450.0,31655.1) ops/second in (30.014944,150.086549) seconds
+2026/11/17-06:44:42  ... thread 7: (1011000,4776000) ops and (33676.9,31821.3) ops/second in (30.020546,150.088160) seconds
+2026/11/17-06:44:42  ... thread 29: (1012000,4783000) ops and (33708.9,31867.9) ops/second in (30.021714,150.088135) seconds
+2026/11/17-06:44:42  ... thread 19: (1006000,4780000) ops and (33525.7,31848.1) ops/second in (30.006801,150.087464) seconds
+2026/11/17-06:44:42  ... thread 24: (1014000,4787000) ops and (33775.5,31894.4) ops/second in (30.021754,150.089055) seconds
+2026/11/17-06:44:42  ... thread 10: (1006000,4767000) ops and (33533.2,31760.6) ops/second in (30.000129,150.091591) seconds
+2026/11/17-06:44:42  ... thread 20: (1010000,4770000) ops and (33636.0,31780.3) ops/second in (30.027317,150.092847) seconds
+2026/11/17-06:44:42  ... thread 11: (1010000,4773000) ops and (33642.4,31800.1) ops/second in (30.021612,150.093745) seconds
+2026/11/17-06:44:42  ... thread 31: (1006000,4768000) ops and (33523.5,31766.6) ops/second in (30.008791,150.094847) seconds
+2026/11/17-06:44:42  ... thread 25: (1003000,4759000) ops and (33431.9,31706.6) ops/second in (30.001276,150.095082) seconds
+2026/11/17-06:44:42  ... thread 14: (1013000,4788000) ops and (33740.1,31899.5) ops/second in (30.023644,150.096562) seconds
+2026/11/17-06:44:42  ... thread 2: (1009000,4770000) ops and (33606.5,31779.4) ops/second in (30.023930,150.097381) seconds
+2026/11/17-06:44:42  ... thread 1: (1017000,4798000) ops and (33871.9,31959.3) ops/second in (30.024874,150.128242) seconds
+2026/11/17-06:45:12  ... thread 26: (1066000,5843000) ops and (35516.6,32452.1) ops/second in (30.014111,180.049708) seconds
+2026/11/17-06:45:12  ... thread 3: (1058000,5812000) ops and (35251.0,32277.3) ops/second in (30.013297,180.064787) seconds
+2026/11/17-06:45:12  ... thread 22: (1062000,5837000) ops and (35398.3,32415.8) ops/second in (30.001425,180.066566) seconds
+2026/11/17-06:45:12  ... thread 13: (1060000,5822000) ops and (35317.9,32331.4) ops/second in (30.013101,180.072554) seconds
+2026/11/17-06:45:12  ... thread 23: (1060000,5830000) ops and (35321.3,32375.4) ops/second in (30.010207,180.074775) seconds
+2026/11/17-06:45:12  ... thread 0: (1064000,5853000) ops and (35441.9,32503.8) ops/second in (30.020967,180.071179) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 183.9 total, 180.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 180
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 48210 Average: 77.7294  StdDev: 10.53
+Min: 61  Median: 70.8500  Max: 726
+Percentiles: P50: 70.85 P75: 87.16 P99: 109.43 P99.9: 165.42 P99.99: 371.11
+------------------------------------------------------
+(      51,      76 ]    30359  62.972%  62.972% #############
+(      76,     110 ]    17667  36.646%  99.618% #######
+(     110,     170 ]      147   0.305%  99.923% 
+(     170,     250 ]       21   0.044%  99.967% 
+(     250,     380 ]       12   0.025%  99.992% 
+(     380,     580 ]        4   0.008% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 305180 Average: 77.7697  StdDev: 11.68
+Min: 61  Median: 70.7533  Max: 1212
+Percentiles: P50: 70.75 P75: 86.94 P99: 109.35 P99.9: 157.16 P99.99: 492.79
+------------------------------------------------------
+(      51,      76 ]   193120  63.281%  63.281% #############
+(      76,     110 ]   111141  36.418%  99.699% #######
+(     110,     170 ]      781   0.256%  99.955% 
+(     170,     250 ]       41   0.013%  99.968% 
+(     250,     380 ]       49   0.016%  99.984% 
+(     380,     580 ]       31   0.010%  99.994% 
+(     580,     870 ]       19   0.006% 100.001% 
+(     870,    1300 ]        8   0.003% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 897938 Average: 78.2172  StdDev: 17.11
+Min: 60  Median: 70.9102  Max: 3925
+Percentiles: P50: 70.91 P75: 87.28 P99: 109.44 P99.9: 264.88 P99.99: 771.41
+------------------------------------------------------
+(      51,      76 ]   563742  62.782%  62.782% #############
+(      76,     110 ]   330634  36.821%  99.603% #######
+(     110,     170 ]     2334   0.260%  99.863% 
+(     170,     250 ]      275   0.031%  99.894% 
+(     250,     380 ]      481   0.054%  99.947% 
+(     380,     580 ]      270   0.030%  99.978% 
+(     580,     870 ]      170   0.019%  99.996% 
+(     870,    1300 ]       45   0.005% 100.001% 
+(    1300,    1900 ]        3   0.000% 100.002% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 4308985 Average: 78.7711  StdDev: 23.36
+Min: 61  Median: 71.0355  Max: 6010
+Percentiles: P50: 71.04 P75: 87.57 P99: 109.57 P99.9: 376.59 P99.99: 784.42
+------------------------------------------------------
+(      51,      76 ]  2688339  62.389%  62.389% ############
+(      76,     110 ]  1597529  37.074%  99.464% #######
+(     110,     170 ]    12138   0.282%  99.745% 
+(     170,     250 ]     2109   0.049%  99.794% 
+(     250,     380 ]     4684   0.109%  99.903% 
+(     380,     580 ]     2604   0.060%  99.963% 
+(     580,     870 ]     1633   0.038% 100.001% 
+(     870,    1300 ]      504   0.012% 100.013% 
+(    1300,    1900 ]       31   0.001% 100.014% 
+(    1900,    2900 ]        3   0.000% 100.014% 
+(    2900,    4400 ]       10   0.000% 100.014% 
+(    4400,    6600 ]        3   0.000% 100.014% 
+
+** Level 5 read latency histogram (micros):
+Count: 35187460 Average: 78.7805  StdDev: 36.15
+Min: 60  Median: 70.1120  Max: 6611
+Percentiles: P50: 70.11 P75: 85.51 P99: 109.30 P99.9: 129.80 P99.99: 138.96
+------------------------------------------------------
+(      51,      76 ] 23014034  65.404%  65.404% #############
+(      76,     110 ] 12069705  34.301%  99.705% #######
+(     110,     170 ]   207639   0.590% 100.295% 
+(     170,     250 ]    18679   0.053% 100.348% 
+(     250,     380 ]    20748   0.059% 100.407% 
+(     380,     580 ]    23762   0.068% 100.475% 
+(     580,     870 ]    31624   0.090% 100.565% 
+(     870,    1300 ]    21675   0.062% 100.626% 
+(    1300,    1900 ]     2224   0.006% 100.633% 
+(    1900,    2900 ]       33   0.000% 100.633% 
+(    2900,    4400 ]       47   0.000% 100.633% 
+(    4400,    6600 ]       11   0.000% 100.633% 
+(    6600,    9900 ]        2   0.000% 100.633% 
+
+
+** DB Stats **
+Uptime(secs): 183.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:45:12  ... thread 17: (1056000,5819000) ops and (35193.5,32313.4) ops/second in (30.005541,180.079830) seconds
+2026/11/17-06:45:12  ... thread 18: (1066000,5846000) ops and (35527.6,32463.2) ops/second in (30.004866,180.080565) seconds
+2026/11/17-06:45:12  ... thread 27: (1064000,5848000) ops and (35449.7,32474.2) ops/second in (30.014328,180.081184) seconds
+2026/11/17-06:45:12  ... thread 16: (1060000,5825000) ops and (35332.8,32346.4) ops/second in (30.000455,180.082028) seconds
+2026/11/17-06:45:12  ... thread 8: (1059000,5823000) ops and (35288.9,32335.2) ops/second in (30.009474,180.082478) seconds
+2026/11/17-06:45:12  ... thread 9: (1059000,5839000) ops and (35272.4,32423.7) ops/second in (30.023491,180.084311) seconds
+2026/11/17-06:45:12  ... thread 28: (1055000,5806000) ops and (35165.2,32239.8) ops/second in (30.001243,180.087792) seconds
+2026/11/17-06:45:12  ... thread 4: (1061000,5836000) ops and (35358.4,32406.2) ops/second in (30.007010,180.088742) seconds
+2026/11/17-06:45:12  ... thread 15: (1056000,5819000) ops and (35186.4,32311.7) ops/second in (30.011588,180.089722) seconds
+2026/11/17-06:45:12  ... thread 5: (1057000,5817000) ops and (35214.1,32300.2) ops/second in (30.016354,180.091790) seconds
+2026/11/17-06:45:12  ... thread 12: (1063000,5840000) ops and (35415.6,32427.5) ops/second in (30.014981,180.093888) seconds
+2026/11/17-06:45:12  ... thread 10: (1060000,5827000) ops and (35330.4,32355.3) ops/second in (30.002512,180.094103) seconds
+2026/11/17-06:45:12  ... thread 25: (1056000,5815000) ops and (35199.6,32288.4) ops/second in (30.000329,180.095411) seconds
+2026/11/17-06:45:12  ... thread 21: (1057000,5813000) ops and (35210.9,32277.1) ops/second in (30.019107,180.096833) seconds
+2026/11/17-06:45:12  ... thread 19: (1064000,5844000) ops and (35457.9,32449.6) ops/second in (30.007378,180.094842) seconds
+2026/11/17-06:45:12  ... thread 31: (1056000,5824000) ops and (35197.1,32338.1) ops/second in (30.002463,180.097310) seconds
+2026/11/17-06:45:12  ... thread 30: (1065000,5858000) ops and (35475.9,32526.3) ops/second in (30.020361,180.100554) seconds
+2026/11/17-06:45:12  ... thread 6: (1055000,5807000) ops and (35135.6,32242.6) ops/second in (30.026505,180.103278) seconds
+2026/11/17-06:45:12  ... thread 24: (1066000,5853000) ops and (35513.9,32497.6) ops/second in (30.016408,180.105463) seconds
+2026/11/17-06:45:12  ... thread 20: (1059000,5829000) ops and (35281.0,32363.7) ops/second in (30.016127,180.108974) seconds
+2026/11/17-06:45:12  ... thread 2: (1059000,5829000) ops and (35285.9,32363.7) ops/second in (30.011976,180.109357) seconds
+2026/11/17-06:45:12  ... thread 29: (1064000,5847000) ops and (35436.6,32462.8) ops/second in (30.025466,180.113601) seconds
+2026/11/17-06:45:12  ... thread 7: (1064000,5840000) ops and (35433.2,32423.5) ops/second in (30.028307,180.116467) seconds
+2026/11/17-06:45:12  ... thread 11: (1057000,5830000) ops and (35200.9,32367.1) ops/second in (30.027643,180.121388) seconds
+2026/11/17-06:45:12  ... thread 14: (1069000,5857000) ops and (35600.6,32516.5) ops/second in (30.027560,180.124122) seconds
+2026/11/17-06:45:12  ... thread 1: (1064000,5862000) ops and (35462.1,32542.8) ops/second in (30.003849,180.132091) seconds
+2026/11/17-06:45:42  ... thread 26: (1091000,6934000) ops and (36362.5,33010.7) ops/second in (30.003404,210.053112) seconds
+2026/11/17-06:45:42  ... thread 3: (1080000,6892000) ops and (35990.2,32807.7) ops/second in (30.008134,210.072921) seconds
+2026/11/17-06:45:42  ... thread 17: (1082000,6901000) ops and (36060.7,32848.6) ops/second in (30.004951,210.084781) seconds
+2026/11/17-06:45:42  ... thread 27: (1090000,6938000) ops and (36327.3,33024.5) ops/second in (30.005017,210.086201) seconds
+2026/11/17-06:45:42  ... thread 16: (1085000,6910000) ops and (36158.5,32890.9) ops/second in (30.006773,210.088801) seconds
+2026/11/17-06:45:42  ... thread 22: (1090000,6927000) ops and (36303.9,32971.4) ops/second in (30.024322,210.090888) seconds
+2026/11/17-06:45:42  ... thread 8: (1084000,6907000) ops and (36121.7,32876.0) ops/second in (30.009691,210.092169) seconds
+2026/11/17-06:45:42  ... thread 28: (1080000,6886000) ops and (35993.8,32776.0) ops/second in (30.005199,210.092991) seconds
+2026/11/17-06:45:42  ... thread 9: (1083000,6922000) ops and (36088.5,32947.2) ops/second in (30.009529,210.093840) seconds
+2026/11/17-06:45:42  ... thread 13: (1083000,6905000) ops and (36074.2,32866.2) ops/second in (30.021480,210.094034) seconds
+2026/11/17-06:45:42  ... thread 18: (1090000,6936000) ops and (36316.7,33013.8) ops/second in (30.013711,210.094276) seconds
+2026/11/17-06:45:42  ... thread 4: (1087000,6923000) ops and (36225.8,32951.8) ops/second in (30.006258,210.095000) seconds
+2026/11/17-06:45:42  ... thread 15: (1084000,6903000) ops and (36123.8,32856.1) ops/second in (30.007943,210.097665) seconds
+2026/11/17-06:45:42  ... thread 31: (1085000,6909000) ops and (36165.0,32884.5) ops/second in (30.001403,210.098713) seconds
+2026/11/17-06:45:42  ... thread 19: (1085000,6929000) ops and (36163.6,32979.9) ops/second in (30.002579,210.097421) seconds
+2026/11/17-06:45:42  ... thread 0: (1092000,6945000) ops and (36368.6,33056.1) ops/second in (30.025884,210.097063) seconds
+2026/11/17-06:45:42  ... thread 23: (1086000,6916000) ops and (36168.2,32917.5) ops/second in (30.026395,210.101170) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 213.9 total, 210.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 210
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 49169 Average: 77.7315  StdDev: 10.48
+Min: 61  Median: 70.8486  Max: 726
+Percentiles: P50: 70.85 P75: 87.16 P99: 109.43 P99.9: 165.16 P99.99: 370.07
+------------------------------------------------------
+(      51,      76 ]    30965  62.977%  62.977% #############
+(      76,     110 ]    18016  36.641%  99.618% #######
+(     110,     170 ]      151   0.307%  99.925% 
+(     170,     250 ]       21   0.043%  99.967% 
+(     250,     380 ]       12   0.024%  99.992% 
+(     380,     580 ]        4   0.008% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 335417 Average: 77.7848  StdDev: 11.38
+Min: 61  Median: 70.7906  Max: 1212
+Percentiles: P50: 70.79 P75: 87.01 P99: 109.34 P99.9: 156.12 P99.99: 473.28
+------------------------------------------------------
+(      51,      76 ]   211854  63.161%  63.161% #############
+(      76,     110 ]   122575  36.544%  99.705% #######
+(     110,     170 ]      849   0.253%  99.959% 
+(     170,     250 ]       42   0.013%  99.971% 
+(     250,     380 ]       49   0.015%  99.986% 
+(     380,     580 ]       31   0.009%  99.995% 
+(     580,     870 ]       19   0.006% 100.001% 
+(     870,    1300 ]        8   0.002% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 1028627 Average: 78.1896  StdDev: 16.42
+Min: 60  Median: 70.9543  Max: 3925
+Percentiles: P50: 70.95 P75: 87.36 P99: 109.42 P99.9: 228.16 P99.99: 747.41
+------------------------------------------------------
+(      51,      76 ]   644363  62.643%  62.643% #############
+(      76,     110 ]   380435  36.985%  99.628% #######
+(     110,     170 ]     2599   0.253%  99.880% 
+(     170,     250 ]      277   0.027%  99.907% 
+(     250,     380 ]      482   0.047%  99.954% 
+(     380,     580 ]      270   0.026%  99.980% 
+(     580,     870 ]      170   0.017%  99.997% 
+(     870,    1300 ]       45   0.004% 100.001% 
+(    1300,    1900 ]        3   0.000% 100.002% 
+(    1900,    2900 ]        1   0.000% 100.002% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 4980816 Average: 78.6698  StdDev: 22.03
+Min: 61  Median: 71.0699  Max: 6010
+Percentiles: P50: 71.07 P75: 87.61 P99: 109.53 P99.9: 350.71 P99.99: 726.14
+------------------------------------------------------
+(      51,      76 ]  3102167  62.282%  62.282% ############
+(      76,     110 ]  1854331  37.229%  99.512% #######
+(     110,     170 ]    13590   0.273%  99.785% 
+(     170,     250 ]     2117   0.043%  99.827% 
+(     250,     380 ]     4686   0.094%  99.921% 
+(     380,     580 ]     2604   0.052%  99.973% 
+(     580,     870 ]     1633   0.033% 100.006% 
+(     870,    1300 ]      504   0.010% 100.016% 
+(    1300,    1900 ]       31   0.001% 100.017% 
+(    1900,    2900 ]        5   0.000% 100.017% 
+(    2900,    4400 ]       11   0.000% 100.017% 
+(    4400,    6600 ]        3   0.000% 100.017% 
+
+** Level 5 read latency histogram (micros):
+Count: 40722117 Average: 78.5679  StdDev: 33.82
+Min: 60  Median: 70.1413  Max: 6611
+Percentiles: P50: 70.14 P75: 85.57 P99: 109.26 P99.9: 125.63 P99.99: 134.88
+------------------------------------------------------
+(      51,      76 ] 26593050  65.304%  65.304% #############
+(      76,     110 ] 14026431  34.444%  99.748% #######
+(     110,     170 ]   237697   0.584% 100.332% 
+(     170,     250 ]    18776   0.046% 100.378% 
+(     250,     380 ]    20806   0.051% 100.429% 
+(     380,     580 ]    23768   0.058% 100.487% 
+(     580,     870 ]    31625   0.078% 100.565% 
+(     870,    1300 ]    21676   0.053% 100.618% 
+(    1300,    1900 ]     2224   0.005% 100.624% 
+(    1900,    2900 ]       40   0.000% 100.624% 
+(    2900,    4400 ]       60   0.000% 100.624% 
+(    4400,    6600 ]       12   0.000% 100.624% 
+(    6600,    9900 ]        2   0.000% 100.624% 
+
+
+** DB Stats **
+Uptime(secs): 213.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:45:42  ... thread 5: (1081000,6898000) ops and (36014.4,32830.8) ops/second in (30.015798,210.107588) seconds
+2026/11/17-06:45:42  ... thread 10: (1087000,6914000) ops and (36214.8,32906.7) ops/second in (30.015342,210.109445) seconds
+2026/11/17-06:45:42  ... thread 12: (1088000,6928000) ops and (36244.2,32972.8) ops/second in (30.018625,210.112513) seconds
+2026/11/17-06:45:42  ... thread 6: (1084000,6891000) ops and (36119.0,32796.3) ops/second in (30.011867,210.115145) seconds
+2026/11/17-06:45:42  ... thread 30: (1090000,6948000) ops and (36314.4,33067.4) ops/second in (30.015619,210.116173) seconds
+2026/11/17-06:45:42  ... thread 24: (1091000,6944000) ops and (36353.3,33048.3) ops/second in (30.011029,210.116492) seconds
+2026/11/17-06:45:42  ... thread 7: (1089000,6929000) ops and (36296.4,32976.5) ops/second in (30.003009,210.119476) seconds
+2026/11/17-06:45:42  ... thread 21: (1086000,6899000) ops and (36171.4,32833.5) ops/second in (30.023710,210.120543) seconds
+2026/11/17-06:45:42  ... thread 25: (1085000,6900000) ops and (36135.9,32838.2) ops/second in (30.025584,210.120995) seconds
+2026/11/17-06:45:42  ... thread 20: (1089000,6918000) ops and (36283.5,32923.6) ops/second in (30.013651,210.122625) seconds
+2026/11/17-06:45:42  ... thread 14: (1093000,6950000) ops and (36429.3,33075.2) ops/second in (30.003292,210.127414) seconds
+2026/11/17-06:45:42  ... thread 29: (1090000,6937000) ops and (36307.6,33012.1) ops/second in (30.021258,210.134859) seconds
+2026/11/17-06:45:42  ... thread 1: (1090000,6952000) ops and (36329.3,33083.4) ops/second in (30.003354,210.135445) seconds
+2026/11/17-06:45:42  ... thread 2: (1089000,6918000) ops and (36268.3,32921.6) ops/second in (30.026211,210.135568) seconds
+2026/11/17-06:45:42  ... thread 11: (1085000,6915000) ops and (36142.5,32906.4) ops/second in (30.020021,210.141409) seconds
+2026/11/17-06:46:12  ... thread 26: (1098000,8032000) ops and (36597.9,33459.0) ops/second in (30.001750,240.054862) seconds
+2026/11/17-06:46:12  ... thread 3: (1085000,7977000) ops and (36149.6,33225.4) ops/second in (30.014181,240.087102) seconds
+2026/11/17-06:46:12  ... thread 17: (1088000,7989000) ops and (36255.2,33274.4) ops/second in (30.009492,240.094273) seconds
+2026/11/17-06:46:12  ... thread 28: (1089000,7975000) ops and (36297.7,33216.0) ops/second in (30.001900,240.094891) seconds
+2026/11/17-06:46:12  ... thread 27: (1093000,8031000) ops and (36415.4,33448.4) ops/second in (30.014812,240.101013) seconds
+2026/11/17-06:46:12  ... thread 22: (1098000,8025000) ops and (36586.8,33423.3) ops/second in (30.010808,240.101696) seconds
+2026/11/17-06:46:12  ... thread 8: (1090000,7997000) ops and (36319.7,33306.5) ops/second in (30.011299,240.103468) seconds
+2026/11/17-06:46:12  ... thread 16: (1089000,7999000) ops and (36280.4,33314.6) ops/second in (30.016169,240.104970) seconds
+2026/11/17-06:46:12  ... thread 4: (1092000,8015000) ops and (36385.1,33380.9) ops/second in (30.012270,240.107270) seconds
+2026/11/17-06:46:12  ... thread 19: (1093000,8022000) ops and (36420.3,33409.9) ops/second in (30.010774,240.108195) seconds
+2026/11/17-06:46:12  ... thread 10: (1087000,8001000) ops and (36229.3,33321.8) ops/second in (30.003305,240.112750) seconds
+2026/11/17-06:46:12  ... thread 13: (1088000,7993000) ops and (36242.7,33288.4) ops/second in (30.019850,240.113884) seconds
+2026/11/17-06:46:12  ... thread 18: (1096000,8032000) ops and (36508.2,33450.6) ops/second in (30.020688,240.114964) seconds
+2026/11/17-06:46:12  ... thread 12: (1091000,8019000) ops and (36362.7,33396.4) ops/second in (30.003287,240.115800) seconds
+2026/11/17-06:46:12  ... thread 15: (1090000,7993000) ops and (36308.6,33287.8) ops/second in (30.020439,240.118104) seconds
+2026/11/17-06:46:12  ... thread 0: (1095000,8040000) ops and (36479.1,33484.1) ops/second in (30.017227,240.114290) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 243.9 total, 240.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 240
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 50136 Average: 77.7330  StdDev: 10.44
+Min: 61  Median: 70.8612  Max: 726
+Percentiles: P50: 70.86 P75: 87.18 P99: 109.42 P99.9: 164.81 P99.99: 369.02
+------------------------------------------------------
+(      51,      76 ]    31554  62.937%  62.937% #############
+(      76,     110 ]    18393  36.686%  99.623% #######
+(     110,     170 ]      152   0.303%  99.926% 
+(     170,     250 ]       21   0.042%  99.968% 
+(     250,     380 ]       12   0.024%  99.992% 
+(     380,     580 ]        4   0.008% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 365519 Average: 77.7942  StdDev: 11.14
+Min: 61  Median: 70.8172  Max: 1212
+Percentiles: P50: 70.82 P75: 87.07 P99: 109.34 P99.9: 155.34 P99.99: 453.86
+------------------------------------------------------
+(      51,      76 ]   230557  63.077%  63.077% #############
+(      76,     110 ]   133905  36.634%  99.711% #######
+(     110,     170 ]      915   0.250%  99.961% 
+(     170,     250 ]       43   0.012%  99.973% 
+(     250,     380 ]       51   0.014%  99.987% 
+(     380,     580 ]       31   0.008%  99.995% 
+(     580,     870 ]       19   0.005% 100.001% 
+(     870,    1300 ]        8   0.002% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 1159647 Average: 78.1547  StdDev: 15.67
+Min: 60  Median: 70.9688  Max: 3925
+Percentiles: P50: 70.97 P75: 87.38 P99: 109.41 P99.9: 188.74 P99.99: 711.41
+------------------------------------------------------
+(      51,      76 ]   725912  62.598%  62.598% #############
+(      76,     110 ]   429622  37.048%  99.645% #######
+(     110,     170 ]     2888   0.249%  99.894% 
+(     170,     250 ]      279   0.024%  99.918% 
+(     250,     380 ]      483   0.042%  99.960% 
+(     380,     580 ]      270   0.023%  99.983% 
+(     580,     870 ]      170   0.015%  99.998% 
+(     870,    1300 ]       45   0.004% 100.002% 
+(    1300,    1900 ]        3   0.000% 100.002% 
+(    1900,    2900 ]        1   0.000% 100.002% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 5656781 Average: 78.5892  StdDev: 20.87
+Min: 61  Median: 71.0879  Max: 6010
+Percentiles: P50: 71.09 P75: 87.64 P99: 109.50 P99.9: 324.83 P99.99: 667.96
+------------------------------------------------------
+(      51,      76 ]  3520018  62.227%  62.227% ############
+(      76,     110 ]  2111234  37.322%  99.549% #######
+(     110,     170 ]    15045   0.266%  99.815% 
+(     170,     250 ]     2126   0.038%  99.852% 
+(     250,     380 ]     4693   0.083%  99.935% 
+(     380,     580 ]     2604   0.046%  99.981% 
+(     580,     870 ]     1633   0.029% 100.010% 
+(     870,    1300 ]      504   0.009% 100.019% 
+(    1300,    1900 ]       31   0.001% 100.020% 
+(    1900,    2900 ]        7   0.000% 100.020% 
+(    2900,    4400 ]       11   0.000% 100.020% 
+(    4400,    6600 ]        3   0.000% 100.020% 
+
+** Level 5 read latency histogram (micros):
+Count: 46278721 Average: 78.4019  StdDev: 31.90
+Min: 60  Median: 70.1568  Max: 6611
+Percentiles: P50: 70.16 P75: 85.60 P99: 109.23 P99.9: 122.21 P99.99: 131.57
+------------------------------------------------------
+(      51,      76 ] 30197373  65.251%  65.251% #############
+(      76,     110 ] 15980693  34.531%  99.783% #######
+(     110,     170 ]   267172   0.577% 100.360% 
+(     170,     250 ]    18855   0.041% 100.401% 
+(     250,     380 ]    20844   0.045% 100.446% 
+(     380,     580 ]    23771   0.051% 100.497% 
+(     580,     870 ]    31626   0.068% 100.565% 
+(     870,    1300 ]    21676   0.047% 100.612% 
+(    1300,    1900 ]     2224   0.005% 100.617% 
+(    1900,    2900 ]       54   0.000% 100.617% 
+(    2900,    4400 ]       61   0.000% 100.617% 
+(    4400,    6600 ]       15   0.000% 100.617% 
+(    6600,    9900 ]        2   0.000% 100.617% 
+
+
+** DB Stats **
+Uptime(secs): 243.9 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:46:12  ... thread 31: (1088000,7997000) ops and (36241.8,33304.3) ops/second in (30.020572,240.119285) seconds
+2026/11/17-06:46:12  ... thread 24: (1097000,8041000) ops and (36565.4,33487.8) ops/second in (30.001048,240.117540) seconds
+2026/11/17-06:46:12  ... thread 9: (1090000,8012000) ops and (36300.1,33366.5) ops/second in (30.027484,240.121324) seconds
+2026/11/17-06:46:12  ... thread 23: (1090000,8006000) ops and (36307.6,33341.3) ops/second in (30.021226,240.122396) seconds
+2026/11/17-06:46:12  ... thread 5: (1088000,7986000) ops and (36246.0,33257.7) ops/second in (30.017144,240.124732) seconds
+2026/11/17-06:46:12  ... thread 6: (1082000,7973000) ops and (36052.0,33203.2) ops/second in (30.012223,240.127368) seconds
+2026/11/17-06:46:12  ... thread 20: (1096000,8014000) ops and (36525.4,33373.7) ops/second in (30.006513,240.129138) seconds
+2026/11/17-06:46:12  ... thread 25: (1089000,7989000) ops and (36282.2,33268.7) ops/second in (30.014693,240.135688) seconds
+2026/11/17-06:46:12  ... thread 21: (1088000,7987000) ops and (36245.8,33260.1) ops/second in (30.017265,240.137808) seconds
+2026/11/17-06:46:12  ... thread 29: (1096000,8033000) ops and (36527.7,33451.4) ops/second in (30.004604,240.139463) seconds
+2026/11/17-06:46:12  ... thread 7: (1097000,8026000) ops and (36541.1,33422.1) ops/second in (30.020973,240.140449) seconds
+2026/11/17-06:46:12  ... thread 30: (1098000,8046000) ops and (36568.1,33505.1) ops/second in (30.026135,240.142308) seconds
+2026/11/17-06:46:12  ... thread 14: (1099000,8049000) ops and (36611.6,33517.2) ops/second in (30.017818,240.145232) seconds
+2026/11/17-06:46:12  ... thread 1: (1096000,8048000) ops and (36516.6,33512.5) ops/second in (30.013786,240.149231) seconds
+2026/11/17-06:46:12  ... thread 2: (1092000,8010000) ops and (36381.8,33354.1) ops/second in (30.015047,240.150615) seconds
+2026/11/17-06:46:12  ... thread 11: (1091000,8006000) ops and (36352.0,33337.0) ops/second in (30.012122,240.153531) seconds
+2026/11/17-06:46:42  ... thread 26: (1092000,9124000) ops and (36397.9,33785.5) ops/second in (30.001694,270.056556) seconds
+2026/11/17-06:46:42  ... thread 28: (1080000,9055000) ops and (35994.2,33524.7) ops/second in (30.004857,270.099748) seconds
+2026/11/17-06:46:42  ... thread 3: (1083000,9060000) ops and (36084.5,33543.1) ops/second in (30.012888,270.099990) seconds
+2026/11/17-06:46:42  ... thread 17: (1089000,9078000) ops and (36292.7,33609.7) ops/second in (30.006001,270.100274) seconds
+2026/11/17-06:46:42  ... thread 22: (1091000,9116000) ops and (36356.3,33749.2) ops/second in (30.008576,270.110272) seconds
+2026/11/17-06:46:42  ... thread 27: (1088000,9119000) ops and (36254.4,33760.2) ops/second in (30.010169,270.111182) seconds
+2026/11/17-06:46:42  ... thread 18: (1087000,9119000) ops and (36231.0,33759.5) ops/second in (30.001897,270.116861) seconds
+2026/11/17-06:46:42  ... thread 8: (1082000,9079000) ops and (36047.0,33611.0) ops/second in (30.016357,270.119825) seconds
+2026/11/17-06:46:42  ... thread 16: (1086000,9085000) ops and (36181.1,33633.1) ops/second in (30.015644,270.120614) seconds
+2026/11/17-06:46:42  ... thread 24: (1092000,9133000) ops and (36399.0,33811.1) ops/second in (30.000834,270.118374) seconds
+2026/11/17-06:46:42  ... thread 12: (1087000,9106000) ops and (36225.7,33710.7) ops/second in (30.006300,270.122100) seconds
+2026/11/17-06:46:42  ... thread 13: (1086000,9079000) ops and (36188.3,33610.5) ops/second in (30.009675,270.123559) seconds
+2026/11/17-06:46:42  ... thread 0: (1089000,9129000) ops and (36290.8,33795.9) ops/second in (30.007587,270.121877) seconds
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 274.0 total, 270.1 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 270
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 51101 Average: 77.7325  StdDev: 10.38
+Min: 61  Median: 70.8626  Max: 726
+Percentiles: P50: 70.86 P75: 87.18 P99: 109.42 P99.9: 164.51 P99.99: 367.97
+------------------------------------------------------
+(      51,      76 ]    32159  62.932%  62.932% #############
+(      76,     110 ]    18751  36.694%  99.626% #######
+(     110,     170 ]      154   0.301%  99.928% 
+(     170,     250 ]       21   0.041%  99.969% 
+(     250,     380 ]       12   0.023%  99.992% 
+(     380,     580 ]        4   0.008% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 395521 Average: 77.7928  StdDev: 10.91
+Min: 61  Median: 70.8200  Max: 1212
+Percentiles: P50: 70.82 P75: 87.07 P99: 109.33 P99.9: 154.19 P99.99: 428.05
+------------------------------------------------------
+(      51,      76 ]   249446  63.068%  63.068% #############
+(      76,     110 ]   144968  36.652%  99.720% #######
+(     110,     170 ]      966   0.244%  99.964% 
+(     170,     250 ]       43   0.011%  99.975% 
+(     250,     380 ]       51   0.013%  99.988% 
+(     380,     580 ]       31   0.008%  99.996% 
+(     580,     870 ]       19   0.005% 100.001% 
+(     870,    1300 ]        8   0.002% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 1290041 Average: 78.1379  StdDev: 15.06
+Min: 60  Median: 70.9977  Max: 3925
+Percentiles: P50: 71.00 P75: 87.43 P99: 109.40 P99.9: 168.78 P99.99: 685.76
+------------------------------------------------------
+(      51,      76 ]   806369  62.507%  62.507% #############
+(      76,     110 ]   479253  37.150%  99.657% #######
+(     110,     170 ]     3194   0.248%  99.905% 
+(     170,     250 ]      280   0.022%  99.927% 
+(     250,     380 ]      484   0.038%  99.964% 
+(     380,     580 ]      270   0.021%  99.985% 
+(     580,     870 ]      170   0.013%  99.998% 
+(     870,    1300 ]       45   0.003% 100.002% 
+(    1300,    1900 ]        3   0.000% 100.002% 
+(    1900,    2900 ]        1   0.000% 100.002% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 6329595 Average: 78.5268  StdDev: 19.89
+Min: 61  Median: 71.1035  Max: 6010
+Percentiles: P50: 71.10 P75: 87.66 P99: 109.48 P99.9: 302.73 P99.99: 633.64
+------------------------------------------------------
+(      51,      76 ]  3935631  62.178%  62.178% ############
+(      76,     110 ]  2367097  37.397%  99.576% #######
+(     110,     170 ]    16497   0.261%  99.836% 
+(     170,     250 ]     2136   0.034%  99.870% 
+(     250,     380 ]     4695   0.074%  99.944% 
+(     380,     580 ]     2604   0.041%  99.985% 
+(     580,     870 ]     1633   0.026% 100.011% 
+(     870,    1300 ]      504   0.008% 100.019% 
+(    1300,    1900 ]       31   0.000% 100.019% 
+(    1900,    2900 ]        7   0.000% 100.020% 
+(    2900,    4400 ]       11   0.000% 100.020% 
+(    4400,    6600 ]        3   0.000% 100.020% 
+
+** Level 5 read latency histogram (micros):
+Count: 51837016 Average: 78.2723  StdDev: 30.35
+Min: 60  Median: 70.1790  Max: 7654
+Percentiles: P50: 70.18 P75: 85.66 P99: 109.24 P99.9: 123.53 P99.99: 132.96
+------------------------------------------------------
+(      51,      76 ] 33785013  65.175%  65.175% #############
+(      76,     110 ] 17933217  34.595%  99.771% #######
+(     110,     170 ]   296847   0.573% 100.344% 
+(     170,     250 ]    18922   0.037% 100.380% 
+(     250,     380 ]    20881   0.040% 100.420% 
+(     380,     580 ]    23774   0.046% 100.466% 
+(     580,     870 ]    31626   0.061% 100.527% 
+(     870,    1300 ]    21676   0.042% 100.569% 
+(    1300,    1900 ]     2224   0.004% 100.573% 
+(    1900,    2900 ]       54   0.000% 100.573% 
+(    2900,    4400 ]       61   0.000% 100.573% 
+(    4400,    6600 ]       18   0.000% 100.574% 
+(    6600,    9900 ]        5   0.000% 100.574% 
+
+
+** DB Stats **
+Uptime(secs): 274.0 total, 30.0 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+num-running-compactions: 0
+num-running-flushes: 0
+
+2026/11/17-06:46:42  ... thread 19: (1094000,9116000) ops and (36444.1,33747.1) ops/second in (30.018612,270.126807) seconds
+2026/11/17-06:46:42  ... thread 31: (1085000,9082000) ops and (36154.1,33620.9) ops/second in (30.010420,270.129705) seconds
+2026/11/17-06:46:42  ... thread 4: (1092000,9107000) ops and (36371.7,33713.3) ops/second in (30.023314,270.130584) seconds
+2026/11/17-06:46:42  ... thread 9: (1086000,9098000) ops and (36187.2,33679.8) ops/second in (30.010584,270.131908) seconds
+2026/11/17-06:46:42  ... thread 15: (1082000,9075000) ops and (36047.9,33594.5) ops/second in (30.015640,270.133744) seconds
+2026/11/17-06:46:42  ... thread 6: (1084000,9057000) ops and (36124.8,33527.7) ops/second in (30.007107,270.134475) seconds
+2026/11/17-06:46:42  ... thread 23: (1083000,9089000) ops and (36085.0,33646.2) ops/second in (30.012489,270.134885) seconds
+2026/11/17-06:46:42  ... thread 5: (1087000,9073000) ops and (36218.8,33586.7) ops/second in (30.011997,270.136729) seconds
+2026/11/17-06:46:42  ... thread 10: (1087000,9088000) ops and (36200.6,33641.8) ops/second in (30.027104,270.139854) seconds
+2026/11/17-06:46:42  ... thread 20: (1089000,9103000) ops and (36286.9,33697.3) ops/second in (30.010827,270.139965) seconds
+2026/11/17-06:46:42  ... thread 30: (1093000,9139000) ops and (36431.9,33830.2) ops/second in (30.001156,270.143464) seconds
+2026/11/17-06:46:42  ... thread 21: (1087000,9074000) ops and (36226.0,33589.5) ops/second in (30.006040,270.143848) seconds
+2026/11/17-06:46:42  ... thread 7: (1091000,9117000) ops and (36361.9,33748.6) ops/second in (30.003925,270.144374) seconds
+2026/11/17-06:46:42  ... thread 29: (1085000,9118000) ops and (36158.9,33752.1) ops/second in (30.006456,270.145919) seconds
+2026/11/17-06:46:42  ... thread 14: (1098000,9147000) ops and (36596.0,33859.2) ops/second in (30.003269,270.148501) seconds
+2026/11/17-06:46:42  ... thread 25: (1085000,9074000) ops and (36149.5,33588.8) ops/second in (30.014275,270.149963) seconds
+2026/11/17-06:46:42  ... thread 1: (1096000,9144000) ops and (36505.0,33845.0) ops/second in (30.023324,270.172555) seconds
+2026/11/17-06:46:42  ... thread 2: (1089000,9099000) ops and (36267.1,33677.8) ops/second in (30.027200,270.177815) seconds
+2026/11/17-06:46:42  ... thread 11: (1088000,9094000) ops and (36231.8,33658.7) ops/second in (30.028888,270.182419) seconds
+Initializing RocksDB Options from the specified file
+Initializing RocksDB Options from command-line flags
+Integrated BlobDB: blob cache disabled
+Keys:       24 bytes each (+ 0 bytes user-defined timestamp)
+Values:     1000 bytes each (500 bytes after compression)
+Entries:    4194304000
+Prefix:    0 bytes
+Keys per prefix:    0
+RawSize:    4096000.0 MB (estimated)
+FileSize:   2096000.0 MB (estimated)
+Write rate: 0 bytes/second
+Read rate: 0 ops/second
+Compression: NoCompression
+Compression sampling rate: 0
+Memtablerep: SkipListFactory
+Perf Level: 3
+------------------------------------------------
+YCSB: records=4194304000 ops/thread=10000000000 threads=32 keyspace_end=4194304000 distribution=zipfian
+DB path: [/work/vcomp/exp/ycsb_staging_er/baseline_e_4tb_r2/baseline_1kb__workloadc]
+workloadc    :      29.399 micros/op 1088460 ops/sec 300.006 seconds 326545021 operations; ( Gets:10240725 Puts:0 Seek:0 ReadModifyWrite:0, reads 6768517 in 10240725 found, avg size: 0.0 value, 0.0 scan, 0.0 requested scan; scanned:0 keyspace_end:4194304000) PERF_CONTEXT:
+user_key_comparison_count = 184700894, block_cache_hit_count = 52008640, block_read_count = 2091861, block_read_byte = 9193967408, block_read_time = 0, block_read_cpu_time = 0, block_cache_index_hit_count = 7104832, block_cache_standalone_handle_count = 0, block_cache_real_handle_count = 0, index_block_read_count = 1504, block_cache_filter_hit_count = 39877008, filter_block_read_count = 1434, compression_dict_block_read_count = 0, block_cache_index_read_byte = 2258659879552, block_cache_filter_read_byte = 3055770087360, block_cache_compression_dict_read_byte = 0, block_cache_read_byte = 5337994686656, secondary_cache_hit_count = 0, compressed_sec_cache_insert_real_count = 0, compressed_sec_cache_insert_dummy_count = 0, compressed_sec_cache_uncompressed_bytes = 0, compressed_sec_cache_compressed_bytes = 0, block_checksum_time = 0, block_decompress_time = 0, get_read_bytes = 6768517000, multiget_read_bytes = 0, iter_read_bytes = 0, blob_cache_hit_count = 0, blob_read_count = 0, blob_read_byte = 0, blob_read_time = 0, blob_checksum_time = 0, blob_decompress_time = 0, internal_key_skipped_count = 0, internal_delete_skipped_count = 0, internal_recent_skipped_count = 0, internal_merge_count = 0, internal_merge_point_lookup_count = 0, internal_range_del_reseek_count = 0, get_snapshot_time = 0, get_from_memtable_time = 0, get_from_memtable_count = 0, get_post_process_time = 0, get_from_output_files_time = 0, seek_on_memtable_time = 0, seek_on_memtable_count = 0, next_on_memtable_count = 0, prev_on_memtable_count = 0, seek_child_seek_time = 0, seek_child_seek_count = 0, seek_min_heap_time = 0, seek_max_heap_time = 0, seek_internal_seek_time = 0, find_next_user_entry_time = 0, write_wal_time = 0, write_memtable_time = 0, write_delay_time = 0, write_scheduling_flushes_compactions_time = 0, write_pre_and_post_process_time = 0, write_thread_wait_nanos = 0, db_mutex_lock_nanos = 0, db_condition_wait_nanos = 0, merge_operator_time_nanos = 0, read_index_block_nanos = 0, read_filter_block_nanos = 0, new_table_block_iter_nanos = 0, new_table_iterator_nanos = 0, block_seek_nanos = 0, find_table_nanos = 0, bloom_memtable_hit_count = 0, bloom_memtable_miss_count = 0, bloom_sst_hit_count = 7106336, bloom_sst_miss_count = 32772106, key_lock_wait_time = 0, key_lock_wait_count = 0, env_new_sequential_file_nanos = 0, env_new_random_access_file_nanos = 0, env_new_writable_file_nanos = 0, env_reuse_writable_file_nanos = 0, env_new_random_rw_file_nanos = 0, env_new_directory_nanos = 0, env_file_exists_nanos = 0, env_get_children_nanos = 0, env_get_children_file_attributes_nanos = 0, env_delete_file_nanos = 0, env_create_dir_nanos = 0, env_create_dir_if_missing_nanos = 0, env_delete_dir_nanos = 0, env_get_file_size_nanos = 0, env_get_file_modification_time_nanos = 0, env_rename_file_nanos = 0, env_link_file_nanos = 0, env_lock_file_nanos = 0, env_unlock_file_nanos = 0, env_new_logger_nanos = 0, get_cpu_nanos = 0, iter_next_cpu_nanos = 0, iter_prev_cpu_nanos = 0, iter_seek_cpu_nanos = 0, iter_next_count = 0, iter_prev_count = 0, iter_seek_count = 0, encrypt_data_nanos = 0, decrypt_data_nanos = 0, number_async_seek = 0, file_ingestion_nanos = 0, file_ingestion_blocking_live_writes_nanos = 0, bloom_filter_useful = 3879547@level1, 7491644@level2, 9248794@level3, 8724469@level4, 3427652@level5, bloom_filter_full_positive = 36745@level1, 64573@level2, 166716@level3, 635470@level4, 6202832@level5, bloom_filter_full_true_positive = 276@level1, 7699@level2, 85504@level3, 516740@level4, 6158298@level5, user_key_return_count = 276@level1, 7699@level2, 85504@level3, 516740@level4, 6158298@level5, get_from_table_nanos = 0@level1, 0@level2, 0@level3, 0@level4, 0@level5, block_cache_hit_count = 3988958@level1, 7673582@level2, 9707662@level3, 10414757@level4, 20223681@level5, block_cache_miss_count = 1675@level1, 13201@level2, 44943@level3, 219549@level4, 1812493@level5
+Microseconds per read:
+Count: 326545021 Average: 29.3990  StdDev: 87.06
+Min: 1  Median: 11.3218  Max: 29890
+Percentiles: P50: 11.32 P75: 20.49 P99: 151.18 P99.9: 241.45 P99.99: 3014.56
+------------------------------------------------------
+[       0,       1 ]     6329   0.002%   0.002% 
+(       1,       2 ]   227807   0.070%   0.072% 
+(       2,       3 ]  2346530   0.719%   0.790% 
+(       3,       4 ]  6570278   2.012%   2.802% 
+(       4,       6 ] 44736337  13.700%  16.502% ###
+(       6,      10 ] 90244304  27.636%  44.138% ######
+(      10,      15 ] 72403829  22.173%  66.311% ####
+(      15,      22 ] 36178762  11.079%  77.390% ##
+(      22,      34 ]  8107348   2.483%  79.873% 
+(      34,      51 ]   389635   0.119%  79.992% 
+(      51,      76 ]   213658   0.065%  80.058% 
+(      76,     110 ] 57564217  17.628%  97.686% ####
+(     110,     170 ]  6251190   1.914%  99.600% 
+(     170,     250 ]  1095352   0.335%  99.936% 
+(     250,     380 ]    86615   0.027%  99.962% 
+(     380,     580 ]    22977   0.007%  99.969% 
+(     580,     870 ]    12270   0.004%  99.973% 
+(     870,    1300 ]    14847   0.005%  99.978% 
+(    1300,    1900 ]    17253   0.005%  99.983% 
+(    1900,    2900 ]    21045   0.006%  99.989% 
+(    2900,    4400 ]    23353   0.007%  99.997% 
+(    4400,    6600 ]     6832   0.002%  99.999% 
+(    6600,    9900 ]      415   0.000%  99.999% 
+(    9900,   14000 ]     1689   0.001%  99.999% 
+(   14000,   22000 ]      532   0.000% 100.000% 
+(   22000,   33000 ]     1617   0.000% 100.000% 
+
+
+
+** Compaction Stats [default] **
+Level    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  L1      4/0    205.04 MB   0.8      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L2     45/0      2.48 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L3    446/0     25.00 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L4   4294/0    249.95 GB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+  L5  42961/0      2.40 TB   1.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Sum  47750/0      2.67 TB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+ Int      0/0      0.00 KB   0.0      0.0     0.0      0.0       0.0       0.0      0.0       0.0   0.0      0.0      0.0      0.00              0.00         0    0.000       0      0       0.0       0.0
+
+** Compaction Stats [default] **
+Priority    Files   Size     Score Read(GB)  Rn(GB) Rnp1(GB) Write(GB) WPreComp(GB) Wnew(GB) Moved(GB) W-Amp Rd(MB/s) Wr(MB/s) Comp(sec) CompMergeCPU(sec) Comp(cnt) Avg(sec) KeyIn KeyDrop Rblob(GB) Wblob(GB)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Blob file count: 0, total size: 0.0 GB, garbage size: 0.0 GB, space amp: 0.0
+
+Uptime(secs): 303.8 total, 300.0 interval
+Flush(GB): cumulative 0.000, interval 0.000
+AddFile(GB): cumulative 0.000, interval 0.000
+AddFile(Total Files): cumulative 0, interval 0
+AddFile(L0 Files): cumulative 0, interval 0
+AddFile(Keys): cumulative 0, interval 0
+Cumulative compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Interval compaction: 0.00 GB write, 0.00 MB/s write, 0.00 GB read, 0.00 MB/s read, 0.0 seconds
+Estimated pending compaction bytes: 0
+Write Stall (count): cf-l0-file-count-limit-delays-with-ongoing-compaction: 0, cf-l0-file-count-limit-stops-with-ongoing-compaction: 0, l0-file-count-limit-delays: 0, l0-file-count-limit-stops: 0, memtable-limit-delays: 0, memtable-limit-stops: 0, pending-compaction-bytes-delays: 0, pending-compaction-bytes-stops: 0, total-delays: 0, total-stops: 0
+Block cache LRUCache@0x64098dc34d90#699800 capacity: 200.00 GB seed: 87654321 usage: 0.09 KB table_size: 1024 occupancy: 1 collections: 1 last_copies: 0 last_secs: 4.7e-05 secs_since: 300
+Block cache entry stats(count,size,portion): Misc(1,0.00 KB,0%)
+
+** File Read Latency Histogram By Level [default] **
+** Level 1 read latency histogram (micros):
+Count: 52086 Average: 77.7413  StdDev: 10.34
+Min: 61  Median: 70.8759  Max: 726
+Percentiles: P50: 70.88 P75: 87.21 P99: 109.42 P99.9: 164.20 P99.99: 366.91
+------------------------------------------------------
+(      51,      76 ]    32757  62.890%  62.890% #############
+(      76,     110 ]    19136  36.739%  99.629% #######
+(     110,     170 ]      156   0.300%  99.929% 
+(     170,     250 ]       21   0.040%  99.969% 
+(     250,     380 ]       12   0.023%  99.992% 
+(     380,     580 ]        4   0.008% 100.000% 
+(     580,     870 ]        2   0.004% 100.004% 
+
+** Level 2 read latency histogram (micros):
+Count: 426135 Average: 77.7940  StdDev: 10.71
+Min: 61  Median: 70.8283  Max: 1212
+Percentiles: P50: 70.83 P75: 87.08 P99: 109.33 P99.9: 153.56 P99.99: 408.30
+------------------------------------------------------
+(      51,      76 ]   268640  63.041%  63.041% #############
+(      76,     110 ]   156316  36.682%  99.723% #######
+(     110,     170 ]     1037   0.243%  99.967% 
+(     170,     250 ]       44   0.010%  99.977% 
+(     250,     380 ]       51   0.012%  99.989% 
+(     380,     580 ]       31   0.007%  99.996% 
+(     580,     870 ]       19   0.004% 100.001% 
+(     870,    1300 ]        8   0.002% 100.003% 
+
+** Level 3 read latency histogram (micros):
+Count: 1421918 Average: 78.1191  StdDev: 15.53
+Min: 60  Median: 70.9999  Max: 6597
+Percentiles: P50: 71.00 P75: 87.43 P99: 109.39 P99.9: 166.70 P99.99: 659.85
+------------------------------------------------------
+(      51,      76 ]   888701  62.500%  62.500% #############
+(      76,     110 ]   528483  37.167%  99.667% #######
+(     110,     170 ]     3505   0.246%  99.914% 
+(     170,     250 ]      286   0.020%  99.934% 
+(     250,     380 ]      484   0.034%  99.968% 
+(     380,     580 ]      270   0.019%  99.987% 
+(     580,     870 ]      170   0.012%  99.999% 
+(     870,    1300 ]       45   0.003% 100.002% 
+(    1300,    1900 ]        3   0.000% 100.002% 
+(    1900,    2900 ]        1   0.000% 100.002% 
+(    2900,    4400 ]        2   0.000% 100.002% 
+(    4400,    6600 ]        1   0.000% 100.002% 
+
+** Level 4 read latency histogram (micros):
+Count: 7013931 Average: 78.4722  StdDev: 19.05
+Min: 61  Median: 71.1086  Max: 6010
+Percentiles: P50: 71.11 P75: 87.66 P99: 109.46 P99.9: 281.47 P99.99: 605.86
+------------------------------------------------------
+(      51,      76 ]  4360030  62.162%  62.162% ############
+(      76,     110 ]  2625533  37.433%  99.596% #######
+(     110,     170 ]    18076   0.258%  99.853% 
+(     170,     250 ]     2140   0.031%  99.884% 
+(     250,     380 ]     4701   0.067%  99.951% 
+(     380,     580 ]     2604   0.037%  99.988% 
+(     580,     870 ]     1633   0.023% 100.011% 
+(     870,    1300 ]      504   0.007% 100.018% 
+(    1300,    1900 ]       31   0.000% 100.019% 
+(    1900,    2900 ]        7   0.000% 100.019% 
+(    2900,    4400 ]       11   0.000% 100.019% 
+(    4400,    6600 ]        3   0.000% 100.019% 
+
+** Level 5 read latency histogram (micros):
+Count: 57490314 Average: 78.1608  StdDev: 29.00
+Min: 60  Median: 70.1915  Max: 7654
+Percentiles: P50: 70.19 P75: 85.69 P99: 109.27 P99.9: 126.25 P99.99: 135.75
+------------------------------------------------------
+(      51,      76 ] 37445149  65.133%  65.133% #############
+(      76,     110 ] 19899213  34.613%  99.746% #######
+(     110,     170 ]   326691   0.568% 100.314% 
+(     170,     250 ]    18999   0.033% 100.347% 
+(     250,     380 ]    20921   0.036% 100.384% 
+(     380,     580 ]    23778   0.041% 100.425% 
+(     580,     870 ]    31626   0.055% 100.480% 
+(     870,    1300 ]    21676   0.038% 100.518% 
+(    1300,    1900 ]     2224   0.004% 100.522% 
+(    1900,    2900 ]       54   0.000% 100.522% 
+(    2900,    4400 ]       61   0.000% 100.522% 
+(    4400,    6600 ]       18   0.000% 100.522% 
+(    6600,    9900 ]       10   0.000% 100.522% 
+
+
+** DB Stats **
+Uptime(secs): 303.8 total, 29.9 interval
+Cumulative writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 GB, 0.00 MB/s
+Cumulative WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Cumulative stall: 00:00:0.000 H:M:S, 0.0 percent
+Interval writes: 0 writes, 0 keys, 0 commit groups, 0.0 writes per commit group, ingest: 0.00 MB, 0.00 MB/s
+Interval WAL: 0 writes, 0 syncs, 0.00 writes per sync, written: 0.00 GB, 0.00 MB/s
+Interval stall: 00:00:0.000 H:M:S, 0.0 percent
+Write Stall (count): write-buffer-manager-limit-stops: 0
+
+
+Level Files Size(MB)
+--------------------
+  0        0        0
+  1        4      205
+  2       45     2540
+  3      446    25599
+  4     4294   255953
+  5    42961  2514861
+  6        0        0
+
+STATISTICS:
+rocksdb.block.cache.miss COUNT : 66661446
+rocksdb.block.cache.hit COUNT : 1658277847
+rocksdb.block.cache.add COUNT : 66661446
+rocksdb.block.cache.add.failures COUNT : 0
+rocksdb.block.cache.index.miss COUNT : 47819
+rocksdb.block.cache.index.hit COUNT : 226614241
+rocksdb.block.cache.index.add COUNT : 47819
+rocksdb.block.cache.index.bytes.insert COUNT : 14281089312
+rocksdb.block.cache.filter.miss COUNT : 47799
+rocksdb.block.cache.filter.hit COUNT : 1271267729
+rocksdb.block.cache.filter.add COUNT : 47799
+rocksdb.block.cache.filter.bytes.insert COUNT : 3544202576
+rocksdb.block.cache.data.miss COUNT : 66565828
+rocksdb.block.cache.data.hit COUNT : 160395877
+rocksdb.block.cache.data.add COUNT : 66565828
+rocksdb.block.cache.data.bytes.insert COUNT : 312056631744
+rocksdb.block.cache.bytes.read COUNT : 170212583897872
+rocksdb.block.cache.bytes.write COUNT : 329881923632
+rocksdb.block.cache.compression.dict.miss COUNT : 0
+rocksdb.block.cache.compression.dict.hit COUNT : 0
+rocksdb.block.cache.compression.dict.add COUNT : 0
+rocksdb.block.cache.compression.dict.bytes.insert COUNT : 0
+rocksdb.block.cache.add.redundant COUNT : 140
+rocksdb.block.cache.index.add.redundant COUNT : 73
+rocksdb.block.cache.filter.add.redundant COUNT : 54
+rocksdb.block.cache.data.add.redundant COUNT : 13
+rocksdb.block.cache.compression.dict.add.redundant COUNT : 0
+rocksdb.secondary.cache.hits COUNT : 0
+rocksdb.secondary.cache.filter.hits COUNT : 0
+rocksdb.secondary.cache.index.hits COUNT : 0
+rocksdb.secondary.cache.data.hits COUNT : 0
+rocksdb.compressed.secondary.cache.dummy.hits COUNT : 0
+rocksdb.compressed.secondary.cache.hits COUNT : 0
+rocksdb.compressed.secondary.cache.promotions COUNT : 0
+rocksdb.compressed.secondary.cache.promotion.skips COUNT : 0
+rocksdb.bloom.filter.useful COUNT : 1044653468
+rocksdb.bloom.filter.full.positive COUNT : 226662060
+rocksdb.bloom.filter.full.true.positive COUNT : 215895876
+rocksdb.bloom.filter.prefix.checked COUNT : 0
+rocksdb.bloom.filter.prefix.useful COUNT : 0
+rocksdb.bloom.filter.prefix.true.positive COUNT : 0
+rocksdb.persistent.cache.hit COUNT : 0
+rocksdb.persistent.cache.miss COUNT : 0
+rocksdb.sim.block.cache.hit COUNT : 0
+rocksdb.sim.block.cache.miss COUNT : 0
+rocksdb.memtable.hit COUNT : 0
+rocksdb.memtable.miss COUNT : 326545021
+rocksdb.l0.hit COUNT : 0
+rocksdb.l1.hit COUNT : 9122
+rocksdb.l2andup.hit COUNT : 215886754
+rocksdb.l2.hit COUNT : 242794
+rocksdb.l3.hit COUNT : 2721432
+rocksdb.l4.hit COUNT : 16494516
+rocksdb.l5.hit COUNT : 196428012
+rocksdb.l6.hit COUNT : 0
+rocksdb.compaction.key.drop.new COUNT : 0
+rocksdb.compaction.key.drop.obsolete COUNT : 0
+rocksdb.compaction.key.drop.range_del COUNT : 0
+rocksdb.compaction.key.drop.user COUNT : 0
+rocksdb.compaction.range_del.drop.obsolete COUNT : 0
+rocksdb.compaction.optimized.del.drop.obsolete COUNT : 0
+rocksdb.compaction.cancelled COUNT : 0
+rocksdb.number.keys.written COUNT : 0
+rocksdb.number.keys.read COUNT : 326545021
+rocksdb.number.keys.updated COUNT : 0
+rocksdb.bytes.written COUNT : 0
+rocksdb.bytes.read COUNT : 215895876000
+rocksdb.number.db.seek COUNT : 0
+rocksdb.number.db.next COUNT : 0
+rocksdb.number.db.prev COUNT : 0
+rocksdb.number.db.seek.found COUNT : 0
+rocksdb.number.db.next.found COUNT : 0
+rocksdb.number.db.prev.found COUNT : 0
+rocksdb.db.iter.bytes.read COUNT : 0
+rocksdb.number.iter.skip COUNT : 0
+rocksdb.number.reseeks.iteration COUNT : 0
+rocksdb.num.iterator.created COUNT : 0
+rocksdb.num.iterator.deleted COUNT : 0
+rocksdb.no.file.opens COUNT : 47750
+rocksdb.no.file.errors COUNT : 0
+rocksdb.stall.micros COUNT : 0
+rocksdb.db.mutex.wait.micros COUNT : 0
+rocksdb.number.multiget.get COUNT : 0
+rocksdb.number.multiget.keys.read COUNT : 0
+rocksdb.number.multiget.bytes.read COUNT : 0
+rocksdb.number.multiget.keys.found COUNT : 0
+rocksdb.number.merge.failures COUNT : 0
+rocksdb.getupdatessince.calls COUNT : 0
+rocksdb.wal.synced COUNT : 0
+rocksdb.wal.bytes COUNT : 0
+rocksdb.write.self COUNT : 0
+rocksdb.write.other COUNT : 0
+rocksdb.write.wal COUNT : 0
+rocksdb.compact.read.bytes COUNT : 0
+rocksdb.compact.write.bytes COUNT : 0
+rocksdb.flush.write.bytes COUNT : 0
+rocksdb.compact.read.marked.bytes COUNT : 0
+rocksdb.compact.read.periodic.bytes COUNT : 0
+rocksdb.compact.read.ttl.bytes COUNT : 0
+rocksdb.compact.write.marked.bytes COUNT : 0
+rocksdb.compact.write.periodic.bytes COUNT : 0
+rocksdb.compact.write.ttl.bytes COUNT : 0
+rocksdb.number.direct.load.table.properties COUNT : 0
+rocksdb.number.superversion_acquires COUNT : 32
+rocksdb.number.superversion_releases COUNT : 0
+rocksdb.number.superversion_cleanups COUNT : 0
+rocksdb.number.block.compressed COUNT : 0
+rocksdb.number.block.decompressed COUNT : 0
+rocksdb.bytes.compressed.from COUNT : 0
+rocksdb.bytes.compressed.to COUNT : 0
+rocksdb.bytes.compression_bypassed COUNT : 0
+rocksdb.bytes.compression.rejected COUNT : 0
+rocksdb.number.block_compression_bypassed COUNT : 0
+rocksdb.number.block_compression_rejected COUNT : 0
+rocksdb.bytes.decompressed.from COUNT : 0
+rocksdb.bytes.decompressed.to COUNT : 0
+rocksdb.merge.operation.time.nanos COUNT : 0
+rocksdb.filter.operation.time.nanos COUNT : 0
+rocksdb.compaction.total.time.cpu_micros COUNT : 0
+rocksdb.row.cache.hit COUNT : 0
+rocksdb.row.cache.miss COUNT : 0
+rocksdb.read.amp.estimate.useful.bytes COUNT : 0
+rocksdb.read.amp.total.read.bytes COUNT : 0
+rocksdb.number.rate_limiter.drains COUNT : 0
+rocksdb.blobdb.num.put COUNT : 0
+rocksdb.blobdb.num.write COUNT : 0
+rocksdb.blobdb.num.get COUNT : 0
+rocksdb.blobdb.num.multiget COUNT : 0
+rocksdb.blobdb.num.seek COUNT : 0
+rocksdb.blobdb.num.next COUNT : 0
+rocksdb.blobdb.num.prev COUNT : 0
+rocksdb.blobdb.num.keys.written COUNT : 0
+rocksdb.blobdb.num.keys.read COUNT : 0
+rocksdb.blobdb.bytes.written COUNT : 0
+rocksdb.blobdb.bytes.read COUNT : 0
+rocksdb.blobdb.write.inlined COUNT : 0
+rocksdb.blobdb.write.inlined.ttl COUNT : 0
+rocksdb.blobdb.write.blob COUNT : 0
+rocksdb.blobdb.write.blob.ttl COUNT : 0
+rocksdb.blobdb.blob.file.bytes.written COUNT : 0
+rocksdb.blobdb.blob.file.bytes.read COUNT : 0
+rocksdb.blobdb.blob.file.synced COUNT : 0
+rocksdb.blobdb.blob.index.expired.count COUNT : 0
+rocksdb.blobdb.blob.index.expired.size COUNT : 0
+rocksdb.blobdb.blob.index.evicted.count COUNT : 0
+rocksdb.blobdb.blob.index.evicted.size COUNT : 0
+rocksdb.blobdb.gc.num.files COUNT : 0
+rocksdb.blobdb.gc.num.new.files COUNT : 0
+rocksdb.blobdb.gc.failures COUNT : 0
+rocksdb.blobdb.gc.num.keys.relocated COUNT : 0
+rocksdb.blobdb.gc.bytes.relocated COUNT : 0
+rocksdb.blobdb.fifo.num.files.evicted COUNT : 0
+rocksdb.blobdb.fifo.num.keys.evicted COUNT : 0
+rocksdb.blobdb.fifo.bytes.evicted COUNT : 0
+rocksdb.blobdb.cache.miss COUNT : 0
+rocksdb.blobdb.cache.hit COUNT : 0
+rocksdb.blobdb.cache.add COUNT : 0
+rocksdb.blobdb.cache.add.failures COUNT : 0
+rocksdb.blobdb.cache.bytes.read COUNT : 0
+rocksdb.blobdb.cache.bytes.write COUNT : 0
+rocksdb.txn.overhead.mutex.prepare COUNT : 0
+rocksdb.txn.overhead.mutex.old.commit.map COUNT : 0
+rocksdb.txn.overhead.duplicate.key COUNT : 0
+rocksdb.txn.overhead.mutex.snapshot COUNT : 0
+rocksdb.txn.get.tryagain COUNT : 0
+rocksdb.files.marked.trash COUNT : 0
+rocksdb.files.marked.trash.deleted COUNT : 0
+rocksdb.files.deleted.immediately COUNT : 1
+rocksdb.error.handler.bg.error.count COUNT : 0
+rocksdb.error.handler.bg.io.error.count COUNT : 0
+rocksdb.error.handler.bg.retryable.io.error.count COUNT : 0
+rocksdb.error.handler.autoresume.count COUNT : 0
+rocksdb.error.handler.autoresume.retry.total.count COUNT : 0
+rocksdb.error.handler.autoresume.success.count COUNT : 0
+rocksdb.memtable.payload.bytes.at.flush COUNT : 0
+rocksdb.memtable.garbage.bytes.at.flush COUNT : 0
+rocksdb.verify_checksum.read.bytes COUNT : 0
+rocksdb.backup.read.bytes COUNT : 0
+rocksdb.backup.write.bytes COUNT : 0
+rocksdb.remote.compact.read.bytes COUNT : 0
+rocksdb.remote.compact.write.bytes COUNT : 0
+rocksdb.remote.compact.resumed.bytes COUNT : 0
+rocksdb.hot.file.read.bytes COUNT : 0
+rocksdb.warm.file.read.bytes COUNT : 0
+rocksdb.cool.file.read.bytes COUNT : 0
+rocksdb.cold.file.read.bytes COUNT : 0
+rocksdb.ice.file.read.bytes COUNT : 0
+rocksdb.hot.file.read.count COUNT : 0
+rocksdb.warm.file.read.count COUNT : 0
+rocksdb.cool.file.read.count COUNT : 0
+rocksdb.cold.file.read.count COUNT : 0
+rocksdb.ice.file.read.count COUNT : 0
+rocksdb.last.level.read.bytes COUNT : 0
+rocksdb.last.level.read.count COUNT : 0
+rocksdb.non.last.level.read.bytes COUNT : 310630731891
+rocksdb.non.last.level.read.count COUNT : 66709196
+rocksdb.last.level.seek.filtered COUNT : 0
+rocksdb.last.level.seek.filter.match COUNT : 0
+rocksdb.last.level.seek.data COUNT : 0
+rocksdb.last.level.seek.data.useful.no.filter COUNT : 0
+rocksdb.last.level.seek.data.useful.filter.match COUNT : 0
+rocksdb.non.last.level.seek.filtered COUNT : 0
+rocksdb.non.last.level.seek.filter.match COUNT : 0
+rocksdb.non.last.level.seek.data COUNT : 0
+rocksdb.non.last.level.seek.data.useful.no.filter COUNT : 0
+rocksdb.non.last.level.seek.data.useful.filter.match COUNT : 0
+rocksdb.block.checksum.compute.count COUNT : 66709196
+rocksdb.block.checksum.mismatch.count COUNT : 0
+rocksdb.multiget.coroutine.count COUNT : 0
+rocksdb.read.async.micros COUNT : 0
+rocksdb.async.read.error.count COUNT : 0
+rocksdb.table.open.prefetch.tail.miss COUNT : 0
+rocksdb.table.open.prefetch.tail.hit COUNT : 143250
+rocksdb.timestamp.filter.table.checked COUNT : 0
+rocksdb.timestamp.filter.table.filtered COUNT : 0
+rocksdb.readahead.trimmed COUNT : 0
+rocksdb.fifo.max.size.compactions COUNT : 0
+rocksdb.fifo.ttl.compactions COUNT : 0
+rocksdb.fifo.change_temperature.compactions COUNT : 0
+rocksdb.prefetch.bytes COUNT : 0
+rocksdb.prefetch.bytes.useful COUNT : 0
+rocksdb.prefetch.hits COUNT : 0
+rocksdb.footer.corruption.count COUNT : 0
+rocksdb.file.read.corruption.retry.count COUNT : 0
+rocksdb.file.read.corruption.retry.success.count COUNT : 0
+rocksdb.number.wbwi.ingest COUNT : 0
+rocksdb.sst.user.defined.index.load.fail.count COUNT : 0
+rocksdb.db.get.micros P50 : 10.641769 P95 : 104.424019 P99 : 148.371856 P100 : 29890.000000 COUNT : 326545021 SUM : 9364425896
+rocksdb.db.write.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.compaction.times.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.compaction.times.cpu_micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.subcompaction.setup.times.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.table.sync.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.compaction.outfile.sync.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.wal.file.sync.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.manifest.file.sync.micros P50 : 9223.000000 P95 : 9223.000000 P99 : 9223.000000 P100 : 9223.000000 COUNT : 1 SUM : 9223
+rocksdb.table.open.io.micros P50 : 682.019994 P95 : 1275.733669 P99 : 1724.190476 P100 : 2134.000000 COUNT : 47750 SUM : 32293519
+rocksdb.db.multiget.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.read.block.compaction.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.read.block.get.micros P50 : 87.262509 P95 : 108.199657 P99 : 119.014559 P100 : 29764.000000 COUNT : 66661446 SUM : 5683215427
+rocksdb.write.raw.block.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.numfiles.in.singlecompaction P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.db.seek.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.db.write.stall P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.sst.read.micros P50 : 70.393186 P95 : 105.823406 P99 : 109.728990 P100 : 7654.000000 COUNT : 66709196 SUM : 5215360109
+rocksdb.file.read.flush.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.compaction.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.db.open.micros P50 : 671.139026 P95 : 1271.028595 P99 : 1709.481583 P100 : 2120.000000 COUNT : 47750 SUM : 31662799
+rocksdb.file.read.get.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.multiget.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.db.iterator.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.verify.db.checksum.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.read.verify.file.checksums.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.sst.write.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.write.flush.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.write.compaction.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.file.write.db.open.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.num.subcompactions.scheduled P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.bytes.per.read P50 : 974.810002 P95 : 1000.000000 P99 : 1000.000000 P100 : 1000.000000 COUNT : 326545021 SUM : 215895876000
+rocksdb.bytes.per.write P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.bytes.per.multiget P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.compression.times.nanos P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.decompression.times.nanos P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.read.num.merge_operands P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.key.size P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.value.size P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.write.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.get.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.multiget.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.seek.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.next.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.prev.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.blob.file.write.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.blob.file.read.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.blob.file.sync.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.compression.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.blobdb.decompression.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.db.flush.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.sst.batch.size P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.multiget.io.batch.size P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.num.index.and.filter.blocks.read.per.level P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.num.sst.read.per.level P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.num.level.read.per.multiget P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.error.handler.autoresume.retry.count P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.async.read.bytes P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.poll.wait.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.compaction.prefetch.bytes P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.prefetched.bytes.discarded P50 : 171.000000 P95 : 171.000000 P99 : 171.000000 P100 : 171.000000 COUNT : 47750 SUM : 8162651
+rocksdb.async.prefetch.abort.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.table.open.prefetch.tail.read.bytes P50 : 452664.838718 P95 : 558270.907163 P99 : 567658.113247 P100 : 578560.000000 COUNT : 47750 SUM : 17692513280
+rocksdb.num.op.per.transaction P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+rocksdb.multiscan.op.prepare.iterators.micros P50 : 0.000000 P95 : 0.000000 P99 : 0.000000 P100 : 0.000000 COUNT : 0 SUM : 0
+

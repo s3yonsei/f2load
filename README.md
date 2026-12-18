@@ -1,8 +1,10 @@
 # F2Load
 
-F2Load is a dataset loader for RocksDB. It builds the LSM-tree that `db_bench fillrandom` would
-produce, without running the flushes and compactions in between, and writes only the final tree. The
-output is a regular RocksDB database.
+F2Load is a fast dataset loader for setting up LSM-tree testbeds. Setting up a testbed requires
+loading a dataset into the LSM-tree first. With regular loading, a terabyte-scale dataset takes hours
+or even days to load, but F2Load loads it in only minutes. In addition, F2Load produces the same tree
+structure as regular loading, so workloads behave the same on the loaded dataset. F2Load is
+currently built on RocksDB.
 
 ## Related Paper
 

@@ -273,6 +273,13 @@ def rng(xs):
 SIZES = ['500gb', '1tb', '2tb', '4tb', '8tb']
 SLAB = {'500gb': '500 GB', '1tb': '1 TB', '2tb': '2 TB', '4tb': '4 TB', '8tb': '8 TB'}
 KVLAB = {'1kb': '1 KB', '91b': '91 B'}
+# The 91 B 8 TB baseline is not loaded (it takes over a day): its loading time and disk writes are
+# projected from 2 TB and 4 TB, growing by the same factor from 4 TB to 8 TB as from 2 TB to 4 TB.
+PROJECTED = {('91b', '8tb')}
+
+
+def project(v2, v4):
+    return v4 * v4 / v2 if v2 and v4 else None
 
 
 def fig02():
@@ -282,6 +289,8 @@ def fig02():
         for s in SIZES:
             ds, src = runs(f'baseline_{kv_}_{s}_r*')
             a[kv_, s] = mean([base_elapsed(d) / 3600 for d in ds])
+            if (kv_, s) in PROJECTED:
+                a[kv_, s], src = project(a[kv_, '2tb'], a[kv_, '4tb']), 'projected'
             rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(a[kv_, s], 2), src])
     table('Figure 2a',
           ['config', 'hours', 'source'], rows)
@@ -302,26 +311,47 @@ def fig02():
         c_[c] = [vals.get(s, 0) for s in stages]
     table('Figure 2c',
           ['config'] + [s[:-3] + ' min' for s in stages], [[c] + [fmt(x) for x in v] for c, v in c_.items()])
-    fig, ax = figure(3)
-    if fig is None:
+    if plt is None:
         return
-    for kv_, mk in (('1kb', 'o'), ('91b', 's')):
-        ax[0][0].plot([SLAB[s] for s in SIZES], [a[kv_, s] for s in SIZES], marker=mk, color=BASE_C if kv_ == '1kb' else ALT_C,
-                      label='1 KB' if kv_ == '1kb' else '91 B')
-    ax[0][0].set_ylim(bottom=0); ax[0][0].set_xlabel('Dataset size'); ax[0][0].set_ylabel('Loading time (h)')
-    ax[0][0].set_title('(a) By dataset size')
-    bars(ax[0][1], ['1 KB', '1 KB lz4', '91 B', '91 B lz4'], [('Baseline', list(b.values()), None)], 'Loading time (min)',
-         '(b) By KV size and compression')
-    ax[0][1].set_xlabel('Configuration (1 TB)')
-    bottom = [0] * len(c_)
-    for k, s in enumerate(stages):
-        v = [c_[c][k] for c in c_]
-        ax[0][2].bar(range(len(c_)), v, bottom=bottom, label=s[:-3].replace('sst_build', 'SST build'),
-                     edgecolor='black', linewidth=0.5, color=STAGE_C[s[:-3].replace('sst_build', 'SST build')])
-        bottom = [x + y for x, y in zip(bottom, v)]
-    ax[0][2].set_xticks(range(len(c_))); ax[0][2].set_xticklabels([{'1kb_1tb': '1 KB', '1kb_1tb_lz4': '1 KB lz4', '91b_1tb': '91 B', '91b_1tb_lz4': '91 B lz4'}[c] for c in c_])
-    ax[0][2].set_xlabel('Configuration (1 TB)'); ax[0][2].set_ylabel('Compaction time (min)')
-    ax[0][2].set_title('(c) Compaction time by stage')
+    # laid out as in the paper: (a) and (b) on top, (c) across the bottom
+    fig = plt.figure(figsize=(9.6, 5.6))
+    g = fig.add_gridspec(2, 3)
+    axa, axb, axc = fig.add_subplot(g[0, :2]), fig.add_subplot(g[0, 2]), fig.add_subplot(g[1, :])
+    # (a) 1 KB pairs, measured up to 8 TB and estimated beyond it with the 4 TB -> 8 TB growth
+    meas = [s for s in SIZES if a['1kb', s]]
+    est = []
+    if len(meas) >= 2:
+        f = a['1kb', meas[-1]] / a['1kb', meas[-2]]
+        est = [(f'{2 ** k * 8} TB', a['1kb', meas[-1]] * f ** k) for k in (1, 2)] if meas[-1] == '8tb' else []
+    labs = [SLAB[s] for s in meas] + [l for l, _ in est]
+    axa.bar(range(len(meas)), [a['1kb', s] for s in meas], 0.6, label='Measured', **style('Baseline'))
+    axa.bar(range(len(meas), len(labs)), [v for _, v in est], 0.6, color=BASE_C, alpha=0.35, edgecolor='black',
+            linestyle='--', linewidth=0.8, label='Estimated')
+    axa.set_xticks(range(len(labs))); axa.set_xticklabels(labs); axa.set_yscale('log')
+    axa.set_xlabel('Dataset size (1 KB pairs)'); axa.set_ylabel('Loading time (h, log)'); axa.set_title('(a) By dataset size')
+    # (b) KV size without and with compression
+    xs = range(2)
+    axb.bar([x - 0.2 for x in xs], [(b['1kb_1tb'] or 0) / 60, (b['91b_1tb'] or 0) / 60], 0.4, label='Without compression',
+            **style('Baseline'))
+    axb.bar([x + 0.2 for x in xs], [(b['1kb_1tb_lz4'] or 0) / 60, (b['91b_1tb_lz4'] or 0) / 60], 0.4,
+            label='With compression (lz4)', color=ALT_C, edgecolor='black', linewidth=0.8, hatch='..')
+    axb.set_xticks(list(xs)); axb.set_xticklabels(['1 KB', '91 B']); axb.set_ylim(bottom=0)
+    axb.set_xlabel('KV size (1 TB)'); axb.set_ylabel('Loading time (h)'); axb.set_title('(b) By KV size and compression')
+    # (c) cumulative compaction time: CPU stages, then I/O (read + write, hatched)
+    parts = [('SST build', ['sst_build_us']), ('merge', ['merge_us']), ('compress', ['compress_us', 'decompress_us']),
+             ('other', ['other_us']), ('I/O', ['read_us', 'write_us'])]
+    names = {'1kb_1tb': '1 KB', '1kb_1tb_lz4': '1 KB lz4', '91b_1tb': '91 B', '91b_1tb_lz4': '91 B lz4'}
+    rows_c = list(c_)[::-1]
+    left = [0] * len(rows_c)
+    for lab, keys in parts:
+        v = [sum(c_[c][stages.index(k)] for k in keys) / 60 for c in rows_c]
+        axc.barh(range(len(rows_c)), v, 0.6, left=left, label='compression' if lab == 'compress' else lab,
+                 color='white' if lab == 'I/O' else STAGE_C[lab], edgecolor='black', linewidth=0.5,
+                 hatch='////' if lab == 'I/O' else None)
+        left = [x + y for x, y in zip(left, v)]
+    axc.set_yticks(range(len(rows_c))); axc.set_yticklabels([names[c] for c in rows_c]); axc.set_xlim(left=0)
+    axc.set_xlabel('Cumulative compaction time (h)'); axc.set_ylabel('Configuration (1 TB)')
+    axc.set_title('(c) Compaction time by stage')
     save(fig, 'fig02', 'Figure 2: Dataset loading cost (baseline)')
 
 
@@ -344,10 +374,11 @@ def fig03():
     if fig is None:
         return
     names = list(vals)
-    for k, (key, yl, t, log) in enumerate([('load', 'Loading time (min)', '(a) Loading time', False),
-                                           ('tput', 'Throughput (Kops/s)', '(b) YCSB C throughput', False),
-                                           ('filt', 'Filter checks per lookup', '(c) YCSB C filter checks', True),
-                                           ('cw', 'Compaction writes (GB)', '(d) YCSB A compaction writes', False)]):
+    # the panels of the paper's Figure 3 (loading time and YCSB A compaction writes are in the table)
+    for k, (key, yl, t, log) in enumerate([('size', 'Dataset size (GB)', '(a) Dataset size', False),
+                                           ('tput', 'Throughput (Kops/s)', '(b) Throughput', False),
+                                           ('pos', 'Positive lookups (%)', '(c) Positive lookups', False),
+                                           ('filt', 'Filter checks per lookup, log', '(d) Filter checks', True)]):
         for i, n in enumerate(names):
             ax[0][k].bar([i], [vals[n][key] or 0], 0.6, label=n, **(style('Baseline') if n == 'Baseline' else
                          dict(color='white', edgecolor=[ALT_C, F2_C][i - 1], hatch=['..', 'xx'][i - 1], linewidth=0.8)))
@@ -361,7 +392,8 @@ def fig03():
 
 
 def fig05():
-    cfgs = [('Ref.', '1kb_1tb'), ('4 TB', '1kb_4tb'), ('lz4', '1kb_1tb_lz4'), ('256 MB×4', '1kb_1tb_l1-256mb-x4'), ('Uniq. 25%', '1kb_1tb_uniq25')]
+    cfgs = [('Baseline', '1kb_1tb'), ('Record count', '1kb_4tb'), ('Key uniqueness', '1kb_1tb_uniq25'),
+            ('Level multiplier', '1kb_1tb_l1-256mb-x4'), ('Compression', '1kb_1tb_lz4')]
     rows, t, f = [], [], []
     for lab, c in cfgs:
         rs, src = base_ycsb(f'baseline_{c}_r*', 'workloadc')
@@ -377,6 +409,9 @@ def fig05():
     bars(ax[0][1], labs, [('Baseline', f, None)], 'Filter checks per lookup', '(b) Filter checks per lookup')
     for a in ax[0]:
         a.set_xlabel('Loading configuration')
+        a.tick_params(axis='x', rotation=30)
+        for lab in a.get_xticklabels():
+            lab.set_horizontalalignment('right')
     save(fig, 'fig05', 'Figure 5: YCSB C under different loading configurations (baseline)')
 
 
@@ -389,6 +424,9 @@ def fig08():
             fs, _ = runs(f'f2load_{kv_}_{s}_r*')
             b = mean([base_elapsed(d) for d in ds]); f = mean([f2_elapsed(d) for d in fs])
             bw = mean([rocksdb_writes_gb(stdout(d)) for d in ds]); fw = mean([device_writes_gb(d) for d in fs])
+            if (kv_, s) in PROJECTED:
+                b2, b4 = res[kv_, '2tb'], res[kv_, '4tb']
+                b, bw, src = project(b2[0], b4[0]), project(b2[2], b4[2]), 'projected'
             res[kv_, s] = (b, f, bw, fw)
             rows.append([f'{KVLAB[kv_]} {SLAB[s]}', fmt(b and b / 60), fmt(f and f / 60, 2), fmt(b / f if b and f else None),
                          fmt(bw, 0), fmt(fw, 0), fmt(100 * (1 - fw / bw) if bw and fw else None), src])
@@ -400,9 +438,15 @@ def fig08():
         return
     for k, (kv_, t) in enumerate((('1kb', '(a) 1 KB pairs'), ('91b', '(b) 91 B pairs'))):
         bars(ax[0][k], [SLAB[s] for s in SIZES],
-             [('Baseline', [res[kv_, s][0] and res[kv_, s][0] / 3600 for s in SIZES], None),
+             [('Baseline', [None if (kv_, s) in PROJECTED else res[kv_, s][0] and res[kv_, s][0] / 3600
+                            for s in SIZES], None),
               ('F2Load', [res[kv_, s][1] and res[kv_, s][1] / 3600 for s in SIZES], None)],
              'Loading time (h)', t)
+        for i, s in enumerate(SIZES):   # a projected baseline: light fill with a dashed edge
+            if (kv_, s) in PROJECTED and res[kv_, s][0]:
+                ax[0][k].bar([i - 0.2], [res[kv_, s][0] / 3600], 0.4, color=BASE_C, alpha=0.35, edgecolor='black',
+                             linestyle='--', linewidth=0.8, label='Baseline (projected)')
+                ax[0][k].autoscale(axis='y'); ax[0][k].set_ylim(bottom=0)
         ax[0][k].set_xlabel('Dataset size')
     save(fig, 'fig08', 'Figure 8: Dataset loading time by dataset and KV size')
 
@@ -557,10 +601,11 @@ def fig12():
                      fmt(mean([r['ops_per_sec'] / 1e3 for r in b])), fmt(mean([r['ops_per_sec'] / 1e3 for r in f])), src])
     table('Figure 12, workloads',
           ['workload', 'base pos %', 'F2 pos %', 'diff pp', 'base Kops/s', 'F2 Kops/s', 'baseline source'], rows)
-    fig, ax = figure(2)
+    fig, ax = figure(3)
     if fig is None:
         return
-    for k, (key, div, yl, t) in enumerate((METRICS[0], METRICS[1])):
+    for k, (key, div, yl, t) in enumerate((METRICS[0], METRICS[1], ('filter_probes_per_read', 1, 'Filter checks per lookup',
+                                                                    '(c) Filter checks per lookup'))):
         series = [(system, [[r[key] / div for r in data[w][j]] for w in data])
                   for j, system in enumerate(('Baseline', 'F2Load'))]
         dots(ax[0][k], ['YCSB C', 'MixGraph'], series, yl, t)
@@ -568,7 +613,7 @@ def fig12():
     save(fig, 'fig12', 'Figure 12: Workload behavior with exact key preservation')
 
 
-F13 = [('91 B', '91b_1tb'), ('10 KB', '10kb_1tb'), ('2 TB', '1kb_2tb'), ('4 TB', '1kb_4tb'), ('8 TB', '1kb_8tb'),
+F13 = [('Reference', '1kb_1tb'), ('91 B', '91b_1tb'), ('10 KB', '10kb_1tb'), ('2 TB', '1kb_2tb'), ('4 TB', '1kb_4tb'), ('8 TB', '1kb_8tb'),
        ('Uniq. 25%', '1kb_1tb_uniq25'), ('Uniq. 50%', '1kb_1tb_uniq50'), ('Uniq. 100%', '1kb_1tb_uniq100'),
        ('lz4', '1kb_1tb_lz4'), ('256 MB×4', '1kb_1tb_l1-256mb-x4'), ('1024 MB×10', '1kb_1tb_l1-1gb')]
 
@@ -595,22 +640,44 @@ def fig13():
         print('\n== Figure 13 ==\n  missing runs (run_fig13.sh)'); return
     table('Figure 13',
           ['config', 'C tput diff %', 'C base pos %', 'C F2 pos %', 'A tput diff %', 'A comp diff %', 'runs', 'baseline source'], rows)
-    fig, ax = figure(3, 2, w=4.6)
-    if fig is None:
+    if plt is None:
         return
-    labs = [lab for lab, _ in F13 if (lab, 'workloadc') in data]
-    panels = [('workloadc',) + METRICS[0], ('workloadc',) + METRICS[2], ('workloadc',) + METRICS[1],
-              ('workloada',) + METRICS[0], ('workloada',) + METRICS[3]]
-    for k, (w, key, div, yl, t) in enumerate(panels):
-        a = ax[k // 3][k % 3]
-        series = []
-        for j, system in enumerate(('Baseline', 'F2Load')):
-            per = [[r[key] / div for r in data[lab, w][j]] for lab in labs]
-            series.append((system, [mean(p) for p in per], [rng(p) for p in per]))
-        bars(a, labs, series, yl, ('YCSB C ' if w == 'workloadc' else 'YCSB A ') + t[4:].lower())
-        a.set_xlabel('Loading configuration')
-        a.tick_params(axis='x', rotation=90)
-    ax[1][2].axis('off')
+    # laid out as in the paper: YCSB C on the left, YCSB A on the right, one parameter group per block
+    groups = [('KV size', [('91 B', '91 B'), ('1 KB', 'Reference'), ('10 KB', '10 KB')]),
+              ('Dataset size', [('1 TB', 'Reference'), ('2 TB', '2 TB'), ('4 TB', '4 TB'), ('8 TB', '8 TB')]),
+              ('Key uniq.', [('25%', 'Uniq. 25%'), ('50%', 'Uniq. 50%'), ('63%', 'Reference'), ('100%', 'Uniq. 100%')]),
+              ('Compr.', [('Off', 'Reference'), ('On', 'lz4')]),
+              ('Levels', [('256 MB×4', '256 MB×4'), ('256 MB×10', 'Reference'), ('1024 MB×10', '1024 MB×10')])]
+    xs, ticks, centers, x = [], [], [], 0
+    for name, members in groups:
+        start = x
+        for tick, lab in members:
+            xs.append((x, lab)); ticks.append(tick); x += 1
+        centers.append(((start + x - 1) / 2, name)); x += 0.8
+    panels = [[('workloadc',) + METRICS[0], ('workloadc', 'filter_probes_per_read', 1, 'Filter checks per lookup', ''),
+               ('workloadc',) + METRICS[1]],
+              [('workloada',) + METRICS[0], ('workloada', 'filter_probes_per_read', 1, 'Filter checks per lookup', ''),
+               ('workloada',) + METRICS[3]]]
+    fig, ax = plt.subplots(3, 2, figsize=(12, 7.5), squeeze=False)
+    for col in range(2):
+        for row, (w, key, div, yl, _) in enumerate(panels[col]):
+            a = ax[row][col]
+            for k, system in enumerate(('Baseline', 'F2Load')):
+                v = [mean([r[key] / div for r in data[lab, w][k] if r[key] is not None]) if (lab, w) in data else None
+                     for _, lab in xs]
+                a.bar([p + (k - 0.5) * 0.4 for p, _ in xs], [y or 0 for y in v], 0.4, label=system, **style(system))
+            a.set_ylabel(yl); a.set_ylim(bottom=0)
+            a.set_xticks([p for p, _ in xs]); a.set_xticklabels(ticks if row == 2 else [], rotation=90)
+            if row == 0:   # parameter group names above the top panel
+                top = a.secondary_xaxis('top')
+                top.set_xticks([c for c, _ in centers]); top.set_xticklabels([n for _, n in centers])
+                top.tick_params(length=0)
+                a.set_title('(a) YCSB C' if col == 0 else '(b) YCSB A', pad=22)
+            if row == 2:
+                a.set_xlabel('Loading configuration')
+            for (p0, _), (p1, _) in zip(xs, xs[1:]):   # a thin separator between groups
+                if p1 - p0 > 1:
+                    a.axvline((p0 + p1) / 2, color='grey', linewidth=0.5)
     save(fig, 'fig13', 'Figure 13: Fidelity under varying loading configurations')
 
 
